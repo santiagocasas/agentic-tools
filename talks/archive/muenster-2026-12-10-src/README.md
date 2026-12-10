@@ -7,7 +7,7 @@ Edit it in SlideHouse or by hand, commit between editing sessions, and export
 the PDF from SlideHouse.
 
 ```bash
-slidehouse --decks-dir talks/muenster-2026-12-10
+slidehouse --decks-dir talks
 ```
 
 Every title, text column, image and caption is its own `.sl-block` on a

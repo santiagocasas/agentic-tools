@@ -31,7 +31,7 @@ session data or personal paths are included** — see
 | [`skills/`](skills/) | The 18 non-GSD skills I keep installed. See [`skills/MANIFEST.md`](skills/MANIFEST.md) for what is here, what was deliberately left out, and [`skills/ATTRIBUTION.md`](skills/ATTRIBUTION.md) for where each one came from. |
 | [`smolmachine/`](smolmachine/) | Dockerfile that pins an OpenCode release, a BlaBlador-only `opencode.json`, and `push-to-vps.sh` + `deploy-on-vps.sh` to pack it with smolvm and run it on a VPS. |
 | [`bin/`](bin/) | `opencode-ssh` runs OpenCode against a remote machine over one shared SSH connection; `opencodesmolmachinevps` / `opencodesmolmachinettk` tunnel to a running smolmachine and attach the local TUI to it. |
-| [`talks/muenster-2026-12-10/`](talks/muenster-2026-12-10/) | Static SlideHouse deck for the 10 Dec 2026 Münster talk, *Small agents, traceable science*. Served by GitHub Pages at <https://www.santicasas.space/agentic-tools/>; the Marp sources and runbook sit unserved in [`talks/archive/`](talks/archive/). |
+| [`talks/slides_muenster-2026-12-10/`](talks/slides_muenster-2026-12-10/) | Static SlideHouse deck for the 10 Dec 2026 Münster talk, *Small agents, traceable science*. Served by GitHub Pages at <https://www.santicasas.space/agentic-tools/>; the Marp sources and runbook sit unserved in [`talks/archive/`](talks/archive/). |
 
 ---
 

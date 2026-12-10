@@ -4,7 +4,7 @@ on:
   push:
     branches: [master]
     paths:
-      - 'talks/muenster-2026-12-10/**'
+      - 'talks/slides_muenster-2026-12-10/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: talks/muenster-2026-12-10
+          path: talks/slides_muenster-2026-12-10
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4

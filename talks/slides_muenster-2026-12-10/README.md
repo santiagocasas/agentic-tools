@@ -11,7 +11,7 @@ It needs no build step, so GitHub Pages serves the directory as-is via
 ## Editing
 
 ```bash
-slidehouse --decks-dir talks/muenster-2026-12-10   # pick the deck from the list
+slidehouse --decks-dir talks   # pick the deck from the list
 ```
 
 `index.html` is the source of truth. Every title, text column, image and caption
