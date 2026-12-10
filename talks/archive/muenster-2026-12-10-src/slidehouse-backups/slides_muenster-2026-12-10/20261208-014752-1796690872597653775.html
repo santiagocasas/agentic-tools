@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html class="sl-root decks export offline loaded"><head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, minimal-ui">
+<meta charset="utf-8">
+<title>Small agents, traceable science</title>
+<meta name="description" content="Münster, CMTC / CDSC, 10 December 2026">
+<link rel="stylesheet" type="text/css" href="lib/offline-v2.css">
+<style>
+.reveal .sl-block .sl-block-content { font-family: Montserrat, Helvetica, sans-serif; line-height: 1.35; }
+.reveal .sl-block[data-block-type="text"] ul, .reveal .sl-block[data-block-type="text"] ol
+  { margin: 0; padding-left: 1.2em; }
+.reveal .sl-block[data-block-type="text"] li { margin-bottom: 0.3em; }
+.reveal .sl-block[data-block-type="text"] p { margin: 0 0 0.45em 0; }
+.reveal .sl-block-content h3 { font-size: 1em; margin: 0 0 0.3em 0; color: #00549F; }
+.reveal .sl-block-content table { border-collapse: collapse; width: 100%; font-size: 0.82em;
+  border-top: 2px solid #1F1F1F; border-bottom: 2px solid #1F1F1F; }
+.reveal .sl-block-content th, .reveal .sl-block-content td { padding: 5px 12px; text-align: left; vertical-align: top; }
+.reveal .sl-block-content thead th { border-bottom: 1px solid #1F1F1F; color: #00549F; font-weight: 700; }
+.reveal .sl-block-content code { font-family: "Courier New", monospace; font-size: 0.88em; background: #f2f4f7; padding: 0 4px; border-radius: 3px; }
+.reveal .sl-block-content pre { background: #f6f8fa; border: 1px solid #e1e4e8; border-radius: 6px; padding: 10px 14px;
+  font-size: 0.62em; line-height: 1.35; white-space: pre-wrap; word-break: break-all; overflow: hidden; margin: 0 0 0.5em 0; text-align: left; box-shadow: none; width: auto; }
+.reveal .sl-block-content pre code { background: none; padding: 0; font-size: 1em; }
+.reveal .sl-block-content blockquote { margin: 0 0 0.5em 0; padding: 4px 18px; border-left: 4px solid #ccc;
+  color: #444; font-style: italic; width: auto; background: none; box-shadow: none; }
+.reveal .sl-block-content .rule { border-left: 5px solid #00549F; padding-left: 22px; }
+.reveal .sl-block-content .sh-box { border: 2px solid #ddd; border-radius: 10px; padding: 12px 18px; }
+.reveal .sl-block-content .prelim { color: #b5470b; font-weight: bold; }
+.reveal .sl-block-content .small { font-size: 0.72em; }
+.reveal .sl-block-content .tiny { font-size: 0.58em; color: #666666; }
+.reveal .sl-block-content kbd { border: 1px solid #aaa; border-radius: 3px; padding: 0 5px; font-size: 0.85em; }
+/* Editorial theme. This HTML is the authoring source; do not regenerate from Marp. */
+:root { --accent: #a64e2f; --paper: #f7f3eb; --ink: #252b29; --copper: #a64e2f; }
+.reveal-viewport { background: var(--paper); }
+.reveal .slides > section {
+  background: var(--paper);
+  background-image: radial-gradient(ellipse at 100% 0%, #e8dfcc66, transparent 55%);
+}
+.reveal .sl-block .sl-block-content { color: var(--ink); }
+.reveal .sl-block-content[style*="color: #00549F"] {
+  color: var(--ink) !important;
+  letter-spacing: -0.035em;
+}
+.reveal .sl-block-content[style*="font-size: 40px"] b { font-weight: 600; }
+.reveal .sl-block-content[style*="font-size: 54px"] {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.045em;
+}
+.reveal .sl-block-content[style*="color: #1F1F1F"] { color: var(--ink) !important; }
+.reveal .sl-block-content[style*="color: #999999"] { color: #77786f !important; letter-spacing: .025em; }
+.reveal .sl-block[data-block-type="shape"][style*="width: 24px"] {
+  width: 5px !important; height: 110px !important; top: 40px !important;
+}
+.reveal rect[fill="#00549F"] { fill: var(--copper); }
+.reveal .sl-block-content a,
+.reveal .sl-block-content h3,
+.reveal .sl-block-content thead th { color: var(--copper); }
+.reveal .sl-block-content li::marker { color: var(--copper); }
+.reveal .sl-block-content .rule { border-color: var(--copper); }
+.reveal .sl-block-content .sh-box {
+  background: #fffdf8; border: 1px solid #dcd5c7;
+  border-top: 3px solid var(--copper); border-radius: 2px;
+  box-shadow: 0 8px 24px #302c2210;
+}
+.reveal .sl-block-content blockquote {
+  border-left: 2px solid var(--copper); color: #625549;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.reveal .sl-block-content table { border-color: #b5a58e; }
+.reveal .sl-block-content thead th { border-color: #b5a58e; background: #eae2d4; }
+.reveal .sl-block-content tbody tr:nth-child(even) { background: #ece6db88; }
+.reveal .sl-block-content code { background: #e9e3d8; color: #633d2c; }
+.reveal .sl-block-content pre {
+  background: #202b2a; border: 1px solid #334440; border-radius: 7px;
+  box-shadow: 0 6px 18px #17201d18;
+}
+.reveal .sl-block-content pre code,
+.reveal .sl-block-content pre code.hljs {
+  background: transparent; color: #f2ede1;
+}
+.reveal .sl-block-content pre .hljs-comment { color: #a8b7a5; }
+.reveal .sl-block-content pre .hljs-string { color: #e6be92; }
+.reveal .sl-block-content pre .hljs-attr,
+.reveal .sl-block-content pre .hljs-keyword { color: #99c8bf; }
+.reveal .sl-block-content img[src*="santiago.jpg"] {
+  border-radius: 18px !important;
+  box-shadow: 0 12px 35px #252b2926 !important;
+}
+.reveal .slides > section[data-background-color="#00549F"] {
+  background: #192b29;
+  background-image:
+    radial-gradient(circle at 85% 50%, transparent 0 150px, #c8a47a33 151px 152px, transparent 153px),
+    radial-gradient(circle at 85% 50%, transparent 0 255px, #c8a47a22 256px 257px, transparent 258px),
+    radial-gradient(ellipse at 100% 100%, #46605088, transparent 65%);
+}
+.reveal section[data-background-color="#00549F"]::before {
+  content: "SMALL AGENTS / TRACEABLE SCIENCE";
+  position: absolute; top: 84px; left: 100px;
+  font: 14px Montserrat, sans-serif; letter-spacing: .22em; color: #d3b38b;
+}
+.reveal section[data-background-color="#00549F"] .sl-block-content {
+  color: #f7f3eb !important;
+}
+.reveal section[data-background-color="#00549F"] .sl-block-content[style*="font-size: 60px"] {
+  font-family: Georgia, "Times New Roman", serif; letter-spacing: -.035em;
+}
+.reveal section[data-background-color="#00549F"] .sl-block-content[style*="font-size: 34px"] {
+  color: #d3b38b !important;
+}
+.reveal .progress { height: 3px; color: var(--copper); background: #252b2910; }
+.reveal .controls { color: var(--copper); }
+.reveal .slide-number { background: transparent; color: #887a65; font-size: 13px; }
+.reveal .slide-background { background-color: var(--paper) !important; }
+.reveal .slide-background[style*="rgb(0, 84, 159)"],
+.reveal .slide-background[style*="#00549F"] { background-color: #192b29 !important; }
+.reveal .progress span { background: var(--copper) !important; }
+.reveal .sl-block-content pre code,
+.reveal .sl-block-content pre code.hljs { background: transparent !important; color: #f2ede1 !important; }
+.reveal .sl-block-content pre .hljs-string { color: #e6be92 !important; }
+.reveal .sl-block-content pre .hljs-comment { color: #a8b7a5 !important; }
+.reveal section[data-id="s01"] [data-block-id="s01b4"] { width: 895px !important; }
+.reveal section[data-id="s01"] [data-block-id="s01b4"] .sl-block-content { font-size: 28px !important; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal .slides section { transition: none !important; }
+}
+</style>
+</head>
+<body class="reveal-viewport theme-font-montserrat theme-color-white-blue">
+<div class="reveal"><div class="slides">
+
+<section data-id="s01" data-title="Small agents, traceable science" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s01b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 192px; height: auto; left: 1025px; top: 110px;" data-block-id="s01b2">
+    <div class="sl-block-content" style="z-index: 20; color: #1F1F1F; font-size: 16px; text-align: left;"><img src="img/santiago.jpg" alt="Santiago Casas" style="width:180px;height:180px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px #fff, 0 0 0 6px var(--accent);"></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 150px;" data-block-id="s01b3">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 54px; text-align: left;"><b>Small agents, traceable science</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 240px;" data-block-id="s01b4">
+    <div class="sl-block-content" style="z-index: 10; color: #333333; font-size: 34px; text-align: left;">from everyday workflows to an ontology of cosmology</div>
+  </div>
+  <div class="sl-block" data-block-type="shape" style="width: 240px; height: 6px; left: 100px; top: 320px;" data-block-id="s01b5">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 240 6"><rect class="shape-element" x="0" y="0" width="240" height="6" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 895px; height: auto; left: 100px; top: 360px;" data-block-id="s01b6">
+    <div class="sl-block-content" style="z-index: 10; color: #1F1F1F; font-size: 24px; text-align: left;"><p><strong>Santiago Casas</strong> <a href="https://orcid.org/0000-0002-4751-5138"><img src="img/ORCIDiD_iconvector.png" alt="ORCID" style="height:15px;width:auto;vertical-align:top;background-color:transparent;"></a> · RWTH Aachen (ERC RedH0T)</p>
+<p>Münster · CMTC / CDSC · 10 December 2026</p>
+<p><a href="https://www.linkedin.com/in/santiago-casas-castro/" style="text-decoration:none;"><img src="img/linkedin.svg" alt="LinkedIn" style="height:16px;width:auto;vertical-align:-3px;background-color:transparent;"> <span style="font-size:0.62em;color:#0A66C2;">linkedin.com/in/santiago-casas-castro</span></a></p>
+<blockquote>
+<p>Who wrote what, and who checked?</p>
+</blockquote></div>
+  </div>
+  <aside class="notes"><p>~30 s. Title, name, one-line promise. Thank Martin and the CMTC/CDSC hosts.<br />
+Photo, ORCID and LinkedIn ported from the HiRSE deck.</p></aside>
+</section>
+<section data-id="s02" data-title="Where I come from" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s02b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s02b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Where I come from</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s02b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><ul>
+<li>
+<p><strong>Cosmologist</strong>: Bayesian parameter estimation for the nonlinear growth of structure<br />
+  Heidelberg → CEA Paris-Saclay → RWTH Aachen → Portsmouth</p>
+</li>
+<li>
+<p><strong>Euclid Collaboration</strong>: co-maintain the cosmological likelihood pipeline</p>
+</li>
+<li><strong>DLR / Helmholtz Metadata Collaboration</strong>: ontologist, research data manager</li>
+<li><strong>Back at RWTH Aachen</strong>: the Hubble tension, ERC Synergy project RedH0T</li>
+<li>Also: aiforscience.eu, Lightcone Research community</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 393px;" data-block-id="s02b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>This talk sits exactly at the overlap: <em>code I write with agents</em> and <em>metadata about what that code means</em>.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s02b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~40 s. Not a CV: establish both halves of the talk. The DLR stint is why the<br />
+metadata half is credible; cosmology is why the example is real.</p></aside>
+</section>
+<section data-id="s03" data-title="The code was the easy part." data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s03b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 150px;" data-block-id="s03b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 54px; text-align: left;"><b>The code was the easy part.</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 240px;" data-block-id="s03b3">
+    <div class="sl-block-content" style="z-index: 10; color: #333333; font-size: 34px; text-align: left;">Knowing what it means, and who checked it, is the rest.</div>
+  </div>
+  <div class="sl-block" data-block-type="shape" style="width: 240px; height: 6px; left: 100px; top: 320px;" data-block-id="s03b4">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 240 6"><rect class="shape-element" x="0" y="0" width="240" height="6" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 360px;" data-block-id="s03b5">
+    <div class="sl-block-content" style="z-index: 10; color: #1F1F1F; font-size: 24px; text-align: left;"><div class="small">
+<p>Agents now write a large fraction of my research code. They do not decide which<br />
+approximation is acceptable, and they do not keep track of who wrote which line<br />
+unless we make them.</p>
+</div></div>
+  </div>
+  <aside class="notes"><p>~40 s. Thesis of the whole talk. Pause after the two lines.<br />
+Open-science angle for CMTC: TOP guidelines ask for transparency of data, code<br />
+and methods. With agents, "methods" now includes "which parts a machine did".</p></aside>
+</section>
+<section data-id="s04" data-title="Plan for the next 40 minutes" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s04b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s04b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Plan for the next 40 minutes</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s04b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="rule">
+<p><strong>1 · Small agents</strong>: endpoints, harnesses, skills, house rules, what goes wrong (≈17 min)</p>
+<p><strong>2 · Traceability</strong>: who wrote this line, how did we get to this number (≈12 min)</p>
+<p><strong>3 · Everyday agents</strong>: bots, to-do lists, memory (≈5 min)</p>
+<p><strong>4 · Beyond code</strong>: from <em>how the code was made</em> to <em>what the result means</em> (≈5 min)</p>
+</div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s04b4">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~20 s. Signpost. Most of the talk is practical; the last five minutes are<br />
+where I am taking this next.</p></aside>
+</section>
+<section data-id="s05" data-title="1 · Small agents" data-background-color="#00549F">
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 250px;" data-block-id="s05b1">
+    <div class="sl-block-content" style="z-index: 10; color: #ffffff; font-size: 60px; text-align: left;"><b>1 · Small agents</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 350px;" data-block-id="s05b2">
+    <div class="sl-block-content" style="z-index: 10; color: #ffffff; font-size: 34px; text-align: left;">for everyday research workflows</div>
+  </div>
+</section>
+<section data-id="s06" data-title="Four words I will keep using" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s06b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s06b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Four words I will keep using</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s06b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="rule">
+<p><strong>Model endpoint</strong> — where the tokens come from. Commercial API, or <em>research-hosted</em>.</p>
+<p><strong>Harness</strong> — the program that drives the model and touches your files:<br />
+Claude Code, OpenCode, Hermes.</p>
+<p><strong>Skill</strong> — a folder of instructions + scripts a harness loads on demand. Portable.</p>
+<p><strong>Agent</strong> — a harness, a model and a skill, pointed at one task.</p>
+</div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s06b4">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~60 s. Most important slide of part 1. If this lands, "one skill, three<br />
+harnesses" needs no further setup.</p></aside>
+</section>
+<section data-id="s07" data-title="Where the tokens come from" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s07b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s07b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Where the tokens come from</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s07b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Who runs it</th>
+<th>Access</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Blablador</strong></td>
+<td>Helmholtz (FZ Jülich)</td>
+<td>Helmholtz ID</td>
+<td>OpenAI-compatible, open-weight models, aliases <code>alias-code</code>, <code>alias-fast</code>, <code>alias-huge</code></td>
+</tr>
+<tr>
+<td><strong>KISSKI / GWDG SAIA</strong></td>
+<td>GWDG, Göttingen</td>
+<td>Academic Cloud</td>
+<td>OpenAI-compatible at <code>chat-ai.academiccloud.de/v1</code>; GWDG ships an <code>opencode.json</code></td>
+</tr>
+<tr>
+<td>Commercial APIs</td>
+<td>Anthropic, OpenAI, …</td>
+<td>credit card</td>
+<td>strongest models; data leaves your institution</td>
+</tr>
+</tbody>
+</table></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 389px;" data-block-id="s07b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>For most everyday glue work a small, research-hosted model is enough, and nothing leaves German research infrastructure.<br />
+SAIA does not offer the Responses API, so tools that need it require another tier.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s07b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~70 s. This is the slide most people here won't know. Many in the room have an<br />
+Academic Cloud account already (Uni Münster is a member of GWDG/KISSKI access? → check<br />
+before saying it). Blablador: open to Helmholtz and partners.</p></aside>
+</section>
+<section data-id="s08" data-title="A lesson that costs money" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s08b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s08b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>A lesson that costs money</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 64px; top: 120px;" data-block-id="s08b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><strong>What happened</strong></p>
+<ul>
+<li>One long agent session on a commercial API</li>
+<li><strong>≈ $136 in four days</strong>, mostly re-reading the same context</li>
+<li>Nobody noticed until the invoice</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 654px; top: 120px;" data-block-id="s08b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><strong>What I do now</strong></p>
+<ul>
+<li>A <strong>LiteLLM gateway</strong> in front of every endpoint</li>
+<li>Per-project keys and budgets</li>
+<li>Small model by default, large model by explicit choice</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 382px;" data-block-id="s08b5">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Agents are cheap per call and expensive per habit.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s08b6">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~60 s. People remember a number. Check the exact figure before the talk.</p></aside>
+</section>
+<section data-id="s09" data-title="The harness I use: OpenCode" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s09b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s09b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>The harness I use: OpenCode</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s09b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p>Open-source terminal agent. Works with <strong>any</strong> OpenAI-compatible endpoint,<br />
+so it works with Blablador and SAIA.</p>
+<pre><code class="language-bash">curl -fsSL https://opencode.ai/install | bash      # or: npm i -g opencode-ai
+cd my-project &amp;&amp; opencode
+</code></pre></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 283px;" data-block-id="s09b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Reads your repository, edits files, runs commands, but only what you allow.<br />
+Same idea as Claude Code or Codex; the difference is that you choose the model.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s09b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~45 s. Emphasise "any OpenAI-compatible endpoint".</p></aside>
+</section>
+<section data-id="s10" data-title="Pointing it at a research endpoint" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s10b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s10b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Pointing it at a research endpoint</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 64px; top: 120px;" data-block-id="s10b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><strong>Blablador</strong></p>
+<pre><code class="language-json">&quot;blablador&quot;: {
+  &quot;npm&quot;: &quot;@ai-sdk/openai-compatible&quot;,
+  &quot;options&quot;: {
+    &quot;baseURL&quot;: &quot;https://api.helmholtz-blablador.fz-juelich.de/v1&quot;,
+    &quot;apiKey&quot;: &quot;{env:BLABLADOR_API_KEY}&quot;
+  },
+  &quot;models&quot;: { &quot;alias-code&quot;: {}, &quot;alias-fast&quot;: {} }
+}
+</code></pre></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 654px; top: 120px;" data-block-id="s10b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><strong>KISSKI / SAIA</strong></p>
+<pre><code class="language-json">&quot;saia&quot;: {
+  &quot;npm&quot;: &quot;@ai-sdk/openai-compatible&quot;,
+  &quot;options&quot;: {
+    &quot;baseURL&quot;: &quot;https://chat-ai.academiccloud.de/v1&quot;,
+    &quot;apiKey&quot;: &quot;{env:SAIA_API_KEY}&quot;
+  },
+  &quot;models&quot;: { &quot;&lt;model-id&gt;&quot;: {} }
+}
+</code></pre></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 401px;" data-block-id="s10b5">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>In <code>~/.config/opencode/opencode.json</code> under <code>"provider"</code>. Keys always from the environment, never in the file.<br />
+Model IDs for SAIA: take them from GWDG's current list.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s10b6">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~50 s. Three lines matter: baseURL, apiKey from env, model names. Everything<br />
+else is boilerplate. Before the talk: paste the exact SAIA model id you use.</p></aside>
+</section>
+<section data-id="s11" data-title="Two modes: Plan and Build" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s11b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s11b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Two modes: Plan and Build</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s11b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="rule">
+<p><strong>Plan</strong> — reads, greps, explores. Every edit and every command asks first.<br />
+Use it to <em>understand</em> and to <em>agree on an approach</em>.</p>
+<p><strong>Build</strong> — full tool access. Use it once you know what you want done.</p>
+</div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 265px;" data-block-id="s11b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p><kbd>Tab</kbd> switches mid-session. Each mode can have its own model: a large one to plan, a small one to type.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s11b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~45 s. The habit to sell: always start in Plan. Most failures I would not<br />
+repeat started in Build too early.</p></aside>
+</section>
+<section data-id="s12" data-title="House rules: AGENTS.md" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s12b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s12b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>House rules: <code>AGENTS.md</code></b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s12b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p>A plain file at the root of the repository. Every harness reads it before touching anything.</p>
+<pre><code class="language-markdown">## Editing Rules
+
+- Keep custom relation terms in sync across the inline @context,
+  ontology/cosmo-context.jsonld, and ontology/cosmo-onto.ttl.
+
+## AI Assistance Record
+
+- Treat direct user decisions, corrections, approval, and scientific
+  direction as authoritative.
+
+- Never invent token counts, costs, user approval, source verification,
+  or scientific validation.
+</code></pre></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 501px;" data-block-id="s12b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Excerpt from the real <code>AGENTS.md</code> of one of my research repositories.<br />
+It is a contract with the agent, and a record for the reader.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s12b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~60 s. This is the cheapest, highest-value habit. Point at the last bullet:<br />
+an agent will happily write "validated by the author" unless told not to.</p></aside>
+</section>
+<section data-id="s13" data-title="Keeping an agent in its box" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s13b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s13b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Keeping an agent in its box</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 64px; top: 120px;" data-block-id="s13b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><strong>What I do</strong></p>
+<ul>
+<li>A separate, empty <code>$HOME</code> for agent sessions: no stray config, no old keys</li>
+<li>Short-lived API keys from the environment, never in files</li>
+<li>Plan mode first; Build only on a git branch</li>
+<li>No auto-commit, no push: a human reviews the diff</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 654px; top: 120px;" data-block-id="s13b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><strong>What this is not</strong></p>
+<ul>
+<li>Not a filesystem sandbox: the agent can still read what your user can read</li>
+<li>Not protection against a malicious skill you installed yourself</li>
+<li>For that: a container or a separate machine account</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 496px;" data-block-id="s13b5">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p><code>HOME=/tmp/agent-home HERMES_HOME=/tmp/agent-hermes opencode</code>: configuration isolation you can verify in three commands.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s13b6">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~70 s. RDM people will ask about data protection; this is the honest answer:<br />
+isolation of configuration and credentials is cheap; real sandboxing needs a<br />
+container. Say which one you actually use.</p></aside>
+</section>
+<section data-id="s14" data-title="Skills: portable instructions" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s14b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s14b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Skills: portable instructions</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s14b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p>A folder with a <code>SKILL.md</code>. The header says <strong>what it does</strong> and <strong>when to use it</strong>;<br />
+the agent loads it <em>on demand</em>, not into every prompt.</p>
+<pre><code>.opencode/skills/crosswalk-to-sssom/SKILL.md
+~/.claude/skills/ai-provenance/SKILL.md
+.agents/skills/&lt;name&gt;/SKILL.md
+</code></pre></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 306px;" data-block-id="s14b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Same folder format across Claude Code, OpenCode and Hermes: one skill, three harnesses.<br />
+A physics example: a skill that knows your Boltzmann code's parameter names (see CLAPP for CLASS).</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s14b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~50 s. It is a filesystem convention, not a framework.</p></aside>
+</section>
+<section data-id="s15" data-title="Where skills come from" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s15b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s15b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Where skills come from</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s15b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><strong><code>skills.sh</code></strong>: a public registry. Browse it, and read the <code>SKILL.md</code> before you trust it.</p>
+<pre><code class="language-bash">npx skills search provenance
+npx skills add noheton/f-ai2-r
+npx @ara-commons/ara-skills          # ARA compiler + rigor reviewer
+</code></pre></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 271px;" data-block-id="s15b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>This is executable code from the internet. Read it first, exactly as you would a pip package from an unknown author.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s15b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~40 s. The two skills named here come back in part 2.</p></aside>
+</section>
+<section data-id="s16" data-title="Demo: Plan mode on a real question" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s16b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s16b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Demo: Plan mode on a real question</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s16b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><blockquote>
+<p><em>"Why does query q7 say that DES Y3 and KiDS-1000 are in tension?"</em></p>
+</blockquote>
+<ul>
+<li>OpenCode + small research-hosted model, <strong>Plan mode</strong>, on the ontology repository</li>
+<li>It reads the query, the ontology and the data, then explains</li>
+<li>Answer: an axiom declares <em>in tension with</em> <strong>transitive</strong>.<br />
+  Planck–DES and Planck–KiDS ⇒ DES–KiDS. Statistically, that does not follow.</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 356px;" data-block-id="s16b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Recorded fallback ready. The bug was written by an agent and accepted by me; it comes back at the end.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s16b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~2 min live (or recorded). If live fails: switch to the recording without comment.<br />
+Do NOT let it fix in Build mode on stage; just show the diagnosis and the plan.</p></aside>
+</section>
+<section data-id="s17" data-title="Failure modes I have actually seen" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s17b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s17b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Failure modes I have actually seen</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s17b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><table>
+<thead>
+<tr>
+<th>What happened</th>
+<th>Why</th>
+<th>What fixed it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>≈ $136 in four days</td>
+<td>one long session re-reading its own context</td>
+<td>gateway, budgets, small model by default</td>
+</tr>
+<tr>
+<td>"validated by the author" written into a record</td>
+<td>the agent filled a field it could not know</td>
+<td>an <code>AGENTS.md</code> rule: never invent approval</td>
+</tr>
+<tr>
+<td>A proof that cites <code>/tmp/...</code></td>
+<td>the agent's scratch file, gone the next day</td>
+<td>a reviewer skill that checks paths</td>
+</tr>
+<tr>
+<td>A stale project manifest</td>
+<td>nobody's job to update it</td>
+<td>make it a step in the session checklist</td>
+</tr>
+<tr>
+<td>A logic axiom that is valid but false</td>
+<td>correct syntax, wrong physics</td>
+<td>a domain expert reading the diff</td>
+</tr>
+</tbody>
+</table></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 523px;" data-block-id="s17b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>None of these is exotic. All of them were invisible until someone looked.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s17b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~90 s. Every row is from my own repositories (cosmoonto, cosmicjellyfish).<br />
+The last row is the demo bug; it comes back at the end.</p></aside>
+</section>
+<section data-id="s18" data-title="2 · Traceability" data-background-color="#00549F">
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 250px;" data-block-id="s18b1">
+    <div class="sl-block-content" style="z-index: 10; color: #ffffff; font-size: 60px; text-align: left;"><b>2 · Traceability</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 350px;" data-block-id="s18b2">
+    <div class="sl-block-content" style="z-index: 10; color: #ffffff; font-size: 34px; text-align: left;">who wrote what, and who checked?</div>
+  </div>
+</section>
+<section data-id="s19" data-title="Three questions, three scales" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s19b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s19b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Three questions, three scales</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s19b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><table>
+<thead>
+<tr>
+<th>Scale</th>
+<th>Question</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A line or a claim</td>
+<td>Who wrote this, and who checked it?</td>
+<td><strong>F(AI)²R</strong></td>
+</tr>
+<tr>
+<td>A whole project</td>
+<td>How did we get to this number, including the dead ends?</td>
+<td><strong>ARA</strong></td>
+</tr>
+<tr>
+<td>A scientific result</td>
+<td>Which assumptions produced this number?</td>
+<td><strong>an ontology</strong> (part 4, briefly)</td>
+</tr>
+</tbody>
+</table></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 356px;" data-block-id="s19b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>All three speak W3C PROV in some form. The framing across the three is mine, not the projects'.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s19b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~45 s. This table is the spine of part 2 and the bridge to part 4.</p></aside>
+</section>
+<section data-id="s20" data-title="F(AI)²R: FAIR, re-read for AI-assisted work" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s20b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s20b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>F(AI)²R: FAIR, re-read for AI-assisted work</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s20b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p>Each FAIR axis gets an <strong>authoring pass</strong> and an <strong>audit pass</strong>; provenance is a PROV-O graph.</p>
+<p>A claim climbs a verification ladder:</p>
+<p><code>unverified</code> → <code>needs-research</code> → <code>ai-confirmed</code> → <strong><code>human-confirmed</code></strong> → <code>source-vendored</code></p>
+<div class="rule">
+<ul>
+<li><strong><code>human-confirmed</code></strong>: a human verified the source <em>and</em> the inference. An agent cannot grant it.</li>
+<li>A claim below <code>human-confirmed</code> cannot enter the final text.</li>
+<li>Going back down is an explicit invalidation, never a silent edit.</li>
+</ul>
+</div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 478px;" data-block-id="s20b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 15px; text-align: left;"><p>F. Krebs, "Who Did What, and Who Checked? Verifiable AI Provenance as an Executable Skill", arXiv:2607.25637 · github.com/noheton/f-ai2-r · noheton.github.io/f-ai-r. I am a user of this, not an author.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s20b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~70 s. The point: the ladder makes "AI checked it" and "a human checked it"<br />
+two different states. CMTC open-science people will like the explicit refusal.<br />
+Credit Florian Krebs explicitly: I use it, I did not write it.</p></aside>
+</section>
+<section data-id="s21" data-title="REFUSED" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s21b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 150px;" data-block-id="s21b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 54px; text-align: left;"><b>REFUSED</b></div>
+  </div>
+  <div class="sl-block" data-block-type="shape" style="width: 240px; height: 6px; left: 100px; top: 240px;" data-block-id="s21b3">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 240 6"><rect class="shape-element" x="0" y="0" width="240" height="6" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 280px;" data-block-id="s21b4">
+    <div class="sl-block-content" style="z-index: 10; color: #1F1F1F; font-size: 24px; text-align: left;"><p>An agent asks to mark its own work <strong>human-confirmed</strong>.</p>
+<p>Not a prompt asking it not to. <strong>A validator that hard-fails.</strong></p>
+<div class="small">
+<p><code>provlog.py promote --id c1 --to human-confirmed --agent alias-code</code> → non-zero exit.<br />
+The refusal itself is logged as an audit pass. With <code>--agent casas --note "reviewed the diff"</code> it goes through.</p>
+</div></div>
+  </div>
+  <aside class="notes"><p>~40 s. From HiRSE demo 2, as one slide. The point is the mechanism: a rule<br />
+the prompt cannot talk its way past. "How much of this was AI?" then becomes<br />
+a query on the graph (<code>report</code>, <code>disclosure --format md</code>), not a memory.</p></aside>
+</section>
+<section data-id="s22" data-title="The lightweight version I actually use" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s22b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s22b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>The lightweight version I actually use</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s22b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><pre><code class="language-turtle">agent:openai-gpt-5-6-terra a aiprov:AIAgent .
+
+&lt;.../entity/ontology-v03&gt; a aiprov:HumanContribution ;
+    rdfs:label &quot;The author approved upgrading CosmoOnto to v0.3 with
+                resolvable w3id IRI, reasoning axioms, ...&quot; ;
+    prov:wasAttributedTo agent:santiago-casas .
+</code></pre></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 289px;" data-block-id="s22b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>From <code>provenance.ttl</code> in the ontology repository: one human-direction entry and one AI activity per substantive session, written by the agent under the <code>AGENTS.md</code> rules. Not every tool call: only what a reader needs.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s22b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~50 s. Being honest: the full ladder is heavy; this is what survives daily use.</p></aside>
+</section>
+<section data-id="s23" data-title="ARA: agent-native research artifacts" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s23b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s23b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>ARA: agent-native research artifacts</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s23b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p>A directory next to your code that records the <strong>research path</strong>, not just the result.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PAPER.md</code></td>
+<td>short manifest: what this is, where to look</td>
+</tr>
+<tr>
+<td><code>logic/</code></td>
+<td>claims, each with falsification criteria and proof</td>
+</tr>
+<tr>
+<td><code>src/</code></td>
+<td>configs, environment, seeds</td>
+</tr>
+<tr>
+<td><code>trace/</code></td>
+<td>exploration graph: experiments, decisions, <strong>dead ends</strong></td>
+</tr>
+<tr>
+<td><code>evidence/</code></td>
+<td>raw tables, figure data</td>
+</tr>
+</tbody>
+</table>
+<p>Every entry carries a tag: <code>user</code> · <code>ai-suggested</code> · <code>ai-executed</code> · <code>user-revised</code></p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 468px;" data-block-id="s23b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 15px; text-align: left;"><p>ARA-Labs, "The Last Human-Written Paper: Agent-Native Research Artifacts", arXiv:2604.24658</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s23b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~60 s. Cosmologists know: the unpublished dead ends are where the real analysis<br />
+choices hide. ARA is the first tool I've seen that tries to keep them.</p></aside>
+</section>
+<section data-id="s24" data-title="Three months of ARA on my own cosmology code" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s24b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s24b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Three months of ARA on my own cosmology code</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s24b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><strong>cosmicjellyfish</strong>: JAX-based nonlinear power spectra and Fisher forecasts</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 64px; top: 171px;" data-block-id="s24b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><ul>
+<li><strong>30 sessions</strong>, 19 Aug → 3 Nov</li>
+<li>
+<p><strong>122 trace nodes</strong><br />
+  71 experiments · 48 decisions · 2 questions · 2 dead ends</p>
+</li>
+<li>
+<p><strong>4 claims</strong>, all with falsification criteria</p>
+</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 654px; top: 171px;" data-block-id="s24b5">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p>Provenance tags (occurrences):</p>
+<table>
+<thead>
+<tr>
+<th>tag</th>
+<th>count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ai-executed</code></td>
+<td>284</td>
+</tr>
+<tr>
+<td><code>user</code></td>
+<td>105</td>
+</tr>
+<tr>
+<td><code>ai-suggested</code></td>
+<td>35</td>
+</tr>
+<tr>
+<td><code>user-revised</code></td>
+<td>16</td>
+</tr>
+</tbody>
+</table></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s24b6">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~50 s. The ratio is the slide: most actions are AI-executed, but the user<br />
+entries are where the direction comes from. Tag counts are occurrences, not<br />
+hours or people. Optional: screenshot of tools/render_tree.py output here.</p></aside>
+</section>
+<section data-id="s25" data-title="A trace a physicist recognises" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s25b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s25b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>A trace a physicist recognises</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s25b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><strong>N92</strong>: ~10% gap in the marginalised error on 10⁹A<sub>s</sub> between two emulator back-ends.</p>
+<p><strong>Objection</strong>: "both use Eisenstein–Hu, they should agree."</p>
+<p><strong>N93</strong>: the agent checks. They are <em>different</em> EH fits:<br />
+EH with wiggles in one, no-wiggle EH + Bartlett et al. corrections in the other.<br />
+A hybrid test shows the linear input explains essentially the whole gap.</p>
+<p><strong>N94</strong> · tag <code>user</code>:</p>
+<blockquote>
+<p>Accept ~10% agreement <em>for the current scope</em>; prioritise the release.<br />
+Not an endorsement of a universal precision threshold.</p>
+</blockquote></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s25b4">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~90 s. Everyone has hunted a discrepancy like this. Here the whole chain of<br />
+reasoning is recorded, and the decision at the end is explicitly human,<br />
+with its scope written down. That is the "what stays human" point, from a<br />
+real record rather than argued in the abstract.</p></aside>
+</section>
+<section data-id="s26" data-title="What the record does not show" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s26b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s26b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>What the record does not show</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s26b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><ul>
+<li>
+<p><strong>2 dead ends out of 122 nodes.</strong> Real research has far more.<br />
+  The agent decides what counts as a dead end; failures get recorded as "resolved experiments".</p>
+</li>
+<li>
+<p><strong>4 claims out of 122 nodes.</strong> Turning experiments into claims is slow and human. Probably as it should be.</p>
+</li>
+<li><strong>Stale manifests and temporary paths</strong> in proofs: a reviewer agent catches them, a human has to fix them.</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 413px;" data-block-id="s26b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Provenance tools record what the agent chose to record. Treat them as a lab notebook written by a fast, literal assistant.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s26b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~50 s. Honesty slide. It earns the credibility for the checklist that follows.</p></aside>
+</section>
+<section data-id="s27" data-title="An open-science checklist for agent-assisted code" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s27b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s27b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>An open-science checklist for agent-assisted code</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s27b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="rule">
+<p><strong>Disclose</strong> which parts were AI-generated, with which model and endpoint, in a machine-readable file next to the code.</p>
+<p><strong>Separate</strong> "the agent did it" from "a human checked it": two states, never merged silently.</p>
+<p><strong>Keep the rules</strong> (<code>AGENTS.md</code>, skills) in the repository: they are part of the method.</p>
+<p><strong>Record the dead ends</strong>, not just the final code: they are where the analysis choices hide.</p>
+<p><strong>Name the human</strong> who accepted each tolerance, threshold or approximation, and its scope.</p>
+</div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 511px;" data-block-id="s27b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Maps onto what CMTC already asks for under the TOP guidelines: transparency of data, code <em>and</em> methods.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s27b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~80 s. This is the slide for the CMTC open-science people. Each line is<br />
+something shown earlier in the talk. Invite them to disagree.</p></aside>
+</section>
+<section data-id="s28" data-title="3 · Everyday agents" data-background-color="#00549F">
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 250px;" data-block-id="s28b1">
+    <div class="sl-block-content" style="z-index: 10; color: #ffffff; font-size: 60px; text-align: left;"><b>3 · Everyday agents</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 350px;" data-block-id="s28b2">
+    <div class="sl-block-content" style="z-index: 10; color: #ffffff; font-size: 34px; text-align: left;">small, boring, useful</div>
+  </div>
+</section>
+<section data-id="s29" data-title="Bots: a chat message becomes a task" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s29b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s29b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Bots: a chat message becomes a task</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 64px; top: 120px;" data-block-id="s29b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><strong>Hermes</strong> (open-source agent, runs on a server)</p>
+<ul>
+<li>Reads a Matrix/chat message, picks a skill, does the task, reports back</li>
+<li>Same skills folder as OpenCode</li>
+<li>Ran the validation and data-property fixes for the ontology</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 654px; top: 120px;" data-block-id="s29b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><strong>Example: PR triage</strong> on <code>cloe-org/cloelib</code><br />
+(Euclid likelihood library, I co-maintain it)</p>
+<ul>
+<li>"Why is PR #257 stuck?" in a Matrix room</li>
+<li>Bot, via <code>gh</code>: last CI run 7 May, <strong><code>Style (pre-commit)</code> failed</strong>, so <code>Tests</code> and <code>Build</code> never ran</li>
+<li>A lint failure hiding behind a physics PR; a human still fixes, approves, merges</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 489px;" data-block-id="s29b5">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Runs through the same gateway and budget as everything else. Bot replies only when mentioned, only to an allow-listed user.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s29b6">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~80 s. HiRSE demo 3 in one slide. Snapshot from May 2026 (HiRSE); PR #257 has<br />
+since been merged (Oct 2026), so say "back in May". Link the Matrix setup<br />
+(backup slide) instead of showing it. Fragile parts: rate limits, lost<br />
+sessions, and an allowlist typo looks like silence.</p></aside>
+</section>
+<section data-id="s30" data-title="Rules, memory, trace" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s30b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s30b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Rules, memory, trace</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 363px; height: auto; left: 64px; top: 120px;" data-block-id="s30b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="sh-box"><p><strong>Rules</strong><br />
+<code>AGENTS.md</code> per repository<br />
+what the agent may do, how to test, what never to claim</p></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 363px; height: auto; left: 457px; top: 120px;" data-block-id="s30b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="sh-box"><p><strong>Memory</strong><br />
+Anytype, via its API<br />
+the agent reads and updates my to-do list and notes across projects</p></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 363px; height: auto; left: 850px; top: 120px;" data-block-id="s30b5">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="sh-box"><p><strong>Trace</strong><br />
+ARA in the repository<br />
+what was tried, decided and abandoned</p></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 387px;" data-block-id="s30b6">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>None of this is clever. It is the boring part that makes agent output something you can sign.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s30b7">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~60 s. Optional: replace each box with a screenshot (AGENTS.md excerpt, Anytype<br />
+task view, one ARA node).</p></aside>
+</section>
+<section data-id="s31" data-title="Where I draw the line" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s31b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s31b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Where I draw the line</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 64px; top: 120px;" data-block-id="s31b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="sh-box"><p><strong>Automate freely</strong></p>
+<ul>
+<li>Thin API wrappers, glue scripts</li>
+<li>Slide and page builds in CI</li>
+<li>Sharing one skill folder across harnesses</li>
+</ul>
+<p><span class="small">Cheap to check, cheap to redo.</span></p></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 654px; top: 120px;" data-block-id="s31b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="sh-box"><p><strong>Automate with guardrails</strong></p>
+<ul>
+<li>Model extraction only as a <em>fallback</em> after deterministic parsing</li>
+<li>Human review before anything is published</li>
+<li>Invariants a prompt cannot talk its way past</li>
+</ul>
+<p><span class="small">Plausible is not the same as correct.</span></p></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 492px;" data-block-id="s31b5">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>The line is accountability, not difficulty.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s31b6">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~40 s. From the HiRSE closing. Bridge into part 4: the hard cases are the ones<br />
+where "looks right" and "is right" diverge.</p></aside>
+</section>
+<section data-id="s32" data-title="4 · Beyond code" data-background-color="#00549F">
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 250px;" data-block-id="s32b1">
+    <div class="sl-block-content" style="z-index: 10; color: #ffffff; font-size: 60px; text-align: left;"><b>4 · Beyond code</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 350px;" data-block-id="s32b2">
+    <div class="sl-block-content" style="z-index: 10; color: #ffffff; font-size: 34px; text-align: left;">from how the code was made to what the result means</div>
+  </div>
+</section>
+<section data-id="s33" data-title="The same question, one level up" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s33b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s33b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>The same question, one level up</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s33b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p>Provenance tells us <em>how the code was made</em>. In my field we also need <em>what the result assumed</em>.</p>
+<table>
+<thead>
+<tr>
+<th>subject</th>
+<th>relation</th>
+<th>object</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DESI DR2 BAO + BBN</td>
+<td><em>assumes</em></td>
+<td>flat ΛCDM</td>
+</tr>
+<tr>
+<td>DESI DR2 BAO + BBN</td>
+<td><em>uses prior</em></td>
+<td>ω<sub>b</sub> from BBN</td>
+</tr>
+<tr>
+<td>H<sub>0</sub> = 68.51 ± 0.58</td>
+<td><em>was generated by</em></td>
+<td>DESI DR2 BAO + BBN</td>
+</tr>
+</tbody>
+</table></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 389px;" data-block-id="s33b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>An <strong>ontology</strong>: an agreed vocabulary of things and relations that software can check.<br />
+Writing one by hand took years of an expert's time; with agents doing the typing it becomes a side project. Someone still has to own the meaning.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s33b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~70 s. Keep this light. No OWL, no RDF. One sentence on the word<br />
+"ontology", one example, one claim: agents make it tractable.</p></aside>
+</section>
+<section data-id="s34" data-title="Looked right, physically wrong" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s34b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s34b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Looked right, physically wrong</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s34b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><pre><code class="language-turtle">cosmo:inTensionWith a owl:SymmetricProperty, owl:TransitiveProperty .
+</code></pre>
+<ul>
+<li>Agent-written, syntactically valid, passed the reasoner</li>
+<li>Planck ↔ DES and Planck ↔ KiDS ⇒ the reasoner <strong>infers DES ↔ KiDS</strong></li>
+<li>Statistically that does not follow, and in practice DES and KiDS agree</li>
+</ul>
+<div class="rule">
+<p>Symmetric: fine. Transitive: wrong. Something that <em>is</em> transitive: "was derived from".</p>
+</div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 363px;" data-block-id="s34b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Every validator was green. Only a domain expert could catch it. (This is the bug from the demo.)</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s34b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~60 s. The most important honest slide. It also answers "why not let the agent<br />
+build the whole ontology?".</p></aside>
+</section>
+<section data-id="s35" data-title="One standard, used twice" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s35b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s35b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>One standard, used twice</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 64px; top: 120px;" data-block-id="s35b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="sh-box"><p><strong>How the code was made</strong><br />
+agent <code>ai-executed</code> an edit<br />
+human <code>user</code> accepted the scope<br />
+→ <code>prov:wasAttributedTo</code>, <code>prov:wasGeneratedBy</code></p></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 654px; top: 120px;" data-block-id="s35b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="sh-box"><p><strong>How the number was made</strong><br />
+DESI DR2 BAO + BBN <em>generated</em> H<sub>0</sub> = 68.51<br />
+using prior ω<sub>b</sub> from BBN<br />
+→ <code>prov:wasGeneratedBy</code>, <code>prov:used</code></p></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 361px;" data-block-id="s35b5">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Traceable science is the same question at two scales: <em>where did this come from, and who checked it?</em></p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s35b6">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~45 s. Closing synthesis. Ties the two halves.</p></aside>
+</section>
+<section data-id="s36" data-title="What stays human" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s36b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s36b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>What stays human</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s36b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="rule">
+<p><strong>Deciding what a concept means</strong>: are these two numbers the same quantity?</p>
+<p><strong>Accepting a tolerance, with its scope</strong>: N94, "for the current scope".</p>
+<p><strong>Signing a claim</strong>: <code>human-confirmed</code> is not an agent's to grant.</p>
+<p><strong>Catching the axiom that is valid but false</strong>: transitive tension.</p>
+</div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 324px;" data-block-id="s36b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Agents are fast at syntax and consistency. Meaning and responsibility stay with us.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s36b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~45 s.</p></aside>
+</section>
+<section data-id="s37" data-title="Thank you" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s37b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 162px; height: auto; left: 1055px; top: 500px;" data-block-id="s37b2">
+    <div class="sl-block-content" style="z-index: 20; color: #1F1F1F; font-size: 16px; text-align: left;"><img src="img/santiago.jpg" alt="Santiago Casas" style="width:150px;height:150px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px #fff, 0 0 0 6px var(--accent);"></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 150px;" data-block-id="s37b3">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 54px; text-align: left;"><b>Thank you</b></div>
+  </div>
+  <div class="sl-block" data-block-type="shape" style="width: 240px; height: 6px; left: 100px; top: 240px;" data-block-id="s37b4">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 240 6"><rect class="shape-element" x="0" y="0" width="240" height="6" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 925px; height: auto; left: 100px; top: 280px;" data-block-id="s37b5">
+    <div class="sl-block-content" style="z-index: 10; color: #1F1F1F; font-size: 24px; text-align: left;"><p>You do not need a big agent. You need <strong>small ones</strong> that respect provenance and scientific constraints.</p>
+<p><strong>Want to try it?</strong> OpenCode + Blablador or SAIA, an <code>AGENTS.md</code>, and one provenance file per project.</p>
+<p><strong>Want to argue about it?</strong> What <em>is</em> a parameter in your field? I'm here all afternoon.</p>
+<div class="small">
+<p>aiforscience.eu · noheton.github.io/f-ai-r · github.com/ARA-Labs/Agent-Native-Research-Artifact · opencode.ai<br />
+Ontology paper: arXiv soon · CosmoGold, IAP Paris, 18 Dec<br />
+<img src="img/linkedin.svg" alt="" style="height:13px;width:auto;vertical-align:-2px;background-color:transparent;"> linkedin.com/in/santiago-casas-castro · <img src="img/ORCIDiD_iconvector.png" alt="" style="height:13px;width:auto;vertical-align:-2px;background-color:transparent;"> 0000-0002-4751-5138</p>
+<p>These slides were made with AI agents driving OpenCode, under the same rules: this talk is its own demo.</p>
+</div></div>
+  </div>
+  <aside class="notes"><p>Invitation. For CDSC: model reduction ≈ emulators; for CMTC nonlinear<br />
+people: nonlinear structure formation. Both are good conversation openers.</p></aside>
+</section>
+<section data-id="s38" data-title="Backup" data-background-color="#00549F">
+  <div class="sl-block" data-block-type="text" style="width: 1080px; height: auto; left: 100px; top: 250px;" data-block-id="s38b1">
+    <div class="sl-block-content" style="z-index: 10; color: #ffffff; font-size: 60px; text-align: left;"><b>Backup</b></div>
+  </div>
+</section>
+<section data-id="s39" data-title="Backup: is H0 always H0?" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s39b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s39b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Backup: is H<sub>0</sub> always H<sub>0</sub>?</b></div>
+  </div>
+  <div class="sl-block" data-block-type="image" style="width: 1148px; height: 470px; left: 65px; top: 120px;" data-block-id="s39b3">
+    <div class="sl-block-content" style="z-index: 10;"><img data-src="img/whisker.png" alt="w:1100" style="object-fit: contain; width: 100%; height: 100%;"></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 605px;" data-block-id="s39b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 15px; text-align: left;"><p>18 published analyses, transcribed into a graph. <span class="prelim">Preliminary, unreviewed compilation.</span></p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s39b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~60 s. Hook only, we come back to it at the end.<br />
+Point: the local distance ladder measures an expansion rate at z≈0. The CMB<br />
+value is a parameter of flat ΛCDM fitted at z≈1100. Same symbol, then we compute<br />
+"a 5σ tension" between them. Right panel: one filter ("no CMB data, no CMB prior")<br />
+and the picture changes. That filter is only possible because the assumptions<br />
+are recorded in a form software can read.<br />
+"Keep this question in your head; I'll come back to it in 30 minutes."</p></aside>
+</section>
+<section data-id="s40" data-title="Backup: ask the graph a question" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s40b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s40b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Backup: ask the graph a question</b></div>
+  </div>
+  <div class="sl-block" data-block-type="image" style="width: 1148px; height: 470px; left: 65px; top: 120px;" data-block-id="s40b3">
+    <div class="sl-block-content" style="z-index: 10;"><img data-src="img/whisker.png" alt="w:1100" style="object-fit: contain; width: 100%; height: 100%;"></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 605px;" data-block-id="s40b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>One query, <em>no CMB data and no CMB-derived prior</em>: largest pairwise difference 7.1σ → 5.0σ. Only the admitted assumptions changed.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s40b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~60 s. One picture only: the same 18 published H0 values, filtered by one<br />
+recorded assumption. The tension is a function of the assumptions you admit;<br />
+once they are recorded, that function is computable.<br />
+Numbers preliminary (1D Gaussian differences, unreviewed rows).</p></aside>
+</section>
+<section data-id="s41" data-title="Two meanings of &quot;ontology&quot;" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s41b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s41b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Two meanings of "ontology"</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 64px; top: 120px;" data-block-id="s41b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="sh-box"><p><strong>Philosophy</strong><br />
+What exists? What does a symbol refer to, and does that survive when the theory changes?</p></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 654px; top: 120px;" data-block-id="s41b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="sh-box"><p><strong>Computer science</strong><br />
+An agreed vocabulary of <em>kinds of things</em> and <em>relations</em>, written so that software can check and reason over it.</p></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 316px;" data-block-id="s41b5">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>This talk is about the second, with one design decision borrowed from the first:<br />
+if ΛCDM is replaced, "H<sub>0</sub> as a model parameter" may not survive, but relations such as<br />
+"this dataset constrains that distance ratio" will. So the design records <strong>relations first</strong>.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s41b6">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~70 s. Structural realism, named once at most, in passing. Theorists in the<br />
+room (nonlinear dynamics) will recognise "what survives a change of model".</p></aside>
+</section>
+<section data-id="s42" data-title="Every statement is a sentence of three words" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s42b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s42b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Every statement is a sentence of three words</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s42b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><table>
+<thead>
+<tr>
+<th>subject</th>
+<th>relation</th>
+<th>object</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DESI DR2 BAO + BBN</td>
+<td><em>assumes</em></td>
+<td>flat ΛCDM</td>
+</tr>
+<tr>
+<td>DESI DR2 BAO + BBN</td>
+<td><em>uses prior</em></td>
+<td>ω<sub>b</sub> = 0.02218 ± 0.00055 (BBN)</td>
+</tr>
+<tr>
+<td>DESI DR2 BAO + BBN</td>
+<td><em>was computed with</em></td>
+<td>Cobaya, CAMB</td>
+</tr>
+<tr>
+<td>H<sub>0</sub> = 68.51 ± 0.58</td>
+<td><em>was generated by</em></td>
+<td>DESI DR2 BAO + BBN</td>
+</tr>
+</tbody>
+</table></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 347px;" data-block-id="s42b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Not a database schema: a schema belongs to one database; an ontology is shared by groups that never coordinated.<br />
+The last relation is W3C PROV, the same standard as in part 2.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s42b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~60 s. Real row from the compilation (arXiv:2503.14738, Eq. 14, Eq. 19).</p></aside>
+</section>
+<section data-id="s43" data-title="Other fields already did this" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s43b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s43b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Other fields already did this</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s43b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><ul>
+<li>
+<p><strong>Gene Ontology</strong> (biology, 1998): three model-organism databases agreed on terms;<br />
+  systematic comparison of gene function became possible</p>
+</li>
+<li>
+<p><strong>CF conventions</strong> (climate): the shared metadata under model intercomparison</p>
+</li>
+<li><strong>PDG and HEPData</strong> (particle physics): curated values, averages, machine-readable tables</li>
+<li><strong>IVOA, Unified Astronomy Thesaurus</strong> (astronomy): catalogues and keywords, <em>not yet inference</em></li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 421px;" data-block-id="s43b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Each began with a few groups and one concrete pain, and grew by being useful.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s43b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~50 s. For the RDM people: NFDI consortia (PUNCH4NFDI for astro/particle) are<br />
+the natural home; say so only if asked.</p></aside>
+</section>
+<section data-id="s44" data-title="Why nobody did it for cosmological inference" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s44b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s44b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Why nobody did it for cosmological inference</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s44b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><div class="rule">
+<p><strong>Deciding what the concepts are.</strong> Is S<sub>8</sub> one thing? Is H<sub>0</sub> from the distance ladder the same kind of thing as H<sub>0</sub> from the CMB?</p>
+<p><strong>Writing axioms that are actually true.</strong> Formal logic is unforgiving; physics is full of "usually".</p>
+<p><strong>Aligning with standards</strong> (PROV, RO-Crate, DCAT) so other tools understand it.</p>
+<p><strong>Populating it.</strong> Hundreds of papers, each with priors, data releases and codes hidden in prose and footnotes.</p>
+</div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 437px;" data-block-id="s44b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>The first is science. The other three were years of a full-time ontologist's work.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s44b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~70 s. This is the "why hard by hand" slide.</p></aside>
+</section>
+<section data-id="s45" data-title="Where agents change the economics" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s45b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s45b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Where agents change the economics</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s45b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>By hand</th>
+<th>With agents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Draft classes and relations from a description</td>
+<td>days</td>
+<td>an afternoon, then review</td>
+</tr>
+<tr>
+<td>Extract constraints, priors, codes from papers</td>
+<td>days per paper</td>
+<td>minutes per paper, then check</td>
+</tr>
+<tr>
+<td>Plain-English question → SPARQL query</td>
+<td>needs a specialist</td>
+<td>drafted, then run</td>
+</tr>
+<tr>
+<td>Validate syntax, consistency, alignment</td>
+<td>tedious</td>
+<td>automatic</td>
+</tr>
+</tbody>
+</table></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 338px;" data-block-id="s45b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>The agent does the typing. The ontology carries the meaning. <strong>Someone has to own the meaning.</strong></p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s45b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~60 s. The hinge sentence of the whole talk is the last line.</p></aside>
+</section>
+<section data-id="s46" data-title="What exists today" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s46b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s46b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>What exists today</b></div>
+  </div>
+  <div class="sl-block" data-block-type="image" style="width: 350px; height: 680px; left: 836px; top: 20px;" data-block-id="s46b3">
+    <div class="sl-block-content" style="z-index: 10;"><img data-src="img/cosmo-onto-hierarchy.png" alt="What exists today" style="object-fit: contain; width: 100%; height: 100%;"></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 649px; height: auto; left: 64px; top: 120px;" data-block-id="s46b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><ul>
+<li><strong>CosmoOnto v0.3</strong>: 24 classes, 18 relations, 262 statements</li>
+<li>Built on W3C PROV: an inference <em>is</em> a PROV activity</li>
+<li>Resolvable identifiers, documentation generated from the file</li>
+<li>A compilation of <strong>~30 published H<sub>0</sub> and w<sub>0</sub>w<sub>a</sub> analyses</strong>, with sources, data products, priors, codes</li>
+<li>Every number has a location in its paper and a <em>to verify</em> flag</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 649px; height: auto; left: 64px; top: 565px;" data-block-id="s46b5">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 15px; text-align: left;"><p><span class="prelim">Compilation first-pass, not yet reviewed by a human.</span></p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s46b6">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~50 s. Keep it short; numbers, not syntax.</p></aside>
+</section>
+<section data-id="s47" data-title="Thirty results, joined" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s47b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s47b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Thirty results, joined</b></div>
+  </div>
+  <div class="sl-block" data-block-type="image" style="width: 619px; height: 680px; left: 599px; top: 20px;" data-block-id="s47b3">
+    <div class="sl-block-content" style="z-index: 10;"><img data-src="img/kg-h0-w0wa.png" alt="Thirty results, joined" style="object-fit: contain; width: 100%; height: 100%;"></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 444px; height: auto; left: 64px; top: 120px;" data-block-id="s47b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><ul>
+<li>Boxes: analyses, coloured by assumed model</li>
+<li>Grey words: data products, larger = reused more</li>
+<li><strong>12 of 29 analyses use DESI DR2 BAO</strong></li>
+<li>The local distance ladder shares <strong>no data product</strong> with the CMB/BAO block</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 444px; height: auto; left: 64px; top: 483px;" data-block-id="s47b5">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>"How many independent H<sub>0</sub> measurements exist?" is usually argued from memory. The graph answers it by counting.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s47b6">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~60 s. Point at desi-dr2-bao in the middle and the green island top right.</p></aside>
+</section>
+<section data-id="s48" data-title="The ontology grounds AI in turn" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s48b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s48b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>The ontology grounds AI in turn</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s48b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><ul>
+<li><strong>Asking an LLM</strong> "is there an S<sub>8</sub> tension?" gives a fluent answer with no record of which analyses, priors or models it compared</li>
+<li><strong>Free extraction</strong> from papers gives numbers without their assumptions</li>
+<li><strong>Ontology-guided extraction</strong> forces every number into a slot: model, data, prior, code, location in the paper</li>
+</ul>
+<div class="rule">
+<p>Experiment in preparation: free vs generic schema vs ontology-guided extraction, plus an "LLM as oracle" baseline.</p>
+</div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 421px;" data-block-id="s48b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>AI makes the ontology tractable; the ontology tells the AI which assumptions sit behind each result.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s48b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>~60 s. Say clearly that the ablation is running / planned, no numbers yet.</p></aside>
+</section>
+<section data-id="s49" data-title="Backup: why not just a YAML file or a database?" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s49b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s49b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Backup: why not just a YAML file or a database?</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s49b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><ul>
+<li>A YAML file belongs to me; an ontology is a vocabulary <em>others can reuse without asking me</em></li>
+<li>Relations have meaning a reasoner can use: <em>derived from</em> is transitive, <em>degenerate with</em> is symmetric</li>
+<li>Alignment with PROV means provenance tools understand the graph without knowing cosmology</li>
+<li>In practice: <strong>I keep the YAML</strong> (it is easy to edit) and <strong>generate the graph</strong> from it</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s49b4">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>The honest answer: the ontology is the contract; YAML is the input format.</p></aside>
+</section>
+<section data-id="s50" data-title="Backup: what the ontology does not do" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s50b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s50b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Backup: what the ontology does <em>not</em> do</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s50b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><ul>
+<li>It does not compute tensions: a script does, and the graph records how</li>
+<li>It does not validate physics or replace a likelihood</li>
+<li>It makes inputs <strong>findable</strong> and outputs <strong>attributable</strong></li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 265px;" data-block-id="s50b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Saying this up front defuses "so it's just a database schema?".</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s50b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+</section>
+<section data-id="s51" data-title="Backup: the same pattern on metadata crosswalks" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s51b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s51b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Backup: the same pattern on metadata crosswalks</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 64px; top: 120px;" data-block-id="s51b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p>A <strong>crosswalk</strong> maps DataCite <code>creator</code> → Dublin Core <code>contributor</code>. They ship as PDF, XSL, prose; <code>m2s3om_graph</code> turns them into SSSOM, one TSV row per rule.</p>
+<ul>
+<li>Parsers find <strong>≥ 8 rules</strong> → deterministic wins; the model may only <em>add</em> misses</li>
+<li>Fewer → hand the document to Blablador</li>
+<li>Every rule carries type, confidence, source snippet</li>
+</ul></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 654px; top: 120px;" data-block-id="s51b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><img src="img/Mainfindings.png" alt="w:500" style="width:560px;height:330px;display:block;margin:0 auto;"></p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 524px;" data-block-id="s51b5">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><strong>37 crosswalks · 26 SSSOM files · 1,072 rules.</strong> The biggest one needed <strong>zero</strong> model calls.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 575px;" data-block-id="s51b6">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 15px; text-align: left;"><p>codebase.helmholtz.cloud/santiago.casascastro/MetadataMappingSssOM · Helmholtz Metadata Collaboration (DLR)</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s51b7">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>From HiRSE. The figure shows 51% automated (poster run); a later rerun gave 62%.<br />
+Use if someone asks "where else does deterministic-first, model-as-fallback apply?".</p></aside>
+</section>
+<section data-id="s52" data-title="Backup: the honest state of metadata mappings" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s52b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s52b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Backup: the honest state of metadata mappings</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 64px; top: 120px;" data-block-id="s52b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p><img src="img/Metadata-graph.png" alt="w:480" style="width:504px;height:430px;display:block;margin:0 auto;"></p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 654px; top: 120px;" data-block-id="s52b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><p>20 metadata standards, 23 crosswalk edges.</p>
+<p><span style="color:#50C878;font-weight:bold;">Green</span>: extracted deterministically.<br />
+<span style="color:#FFB84D;font-weight:bold;">Orange</span>: the model had to guess.</p>
+<p><strong>23 edges. Two are green.</strong><br />
+That ratio is the honest state of the field.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s52b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>From HiRSE. Parallel to cosmology: most of the "mapping" knowledge lives in<br />
+prose, which is exactly where a plausible-but-wrong answer hides.</p></aside>
+</section>
+<section data-id="s53" data-title="Backup: Hermes in five commands" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s53b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s53b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Backup: Hermes in five commands</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 64px; top: 120px;" data-block-id="s53b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><pre><code class="language-bash">curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+hermes setup          # model, provider, keys
+hermes chat           # interactive
+hermes gateway setup  # Matrix / Slack / ...
+hermes doctor         # health check
+</code></pre>
+<p>Everything lives under <code>~/.hermes/</code>.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 560px; height: auto; left: 654px; top: 120px;" data-block-id="s53b4">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><pre><code class="language-yaml"># ~/.hermes/config.yaml
+model:
+  default: alias-code
+  provider: blablador
+providers:
+  blablador:
+    key_env: BLABLADOR_API_KEY
+fallback_providers: [alias-huge]
+</code></pre></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 333px;" data-block-id="s53b5">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>Matrix: bot account + room, <code>MATRIX_ALLOWED_USERS=@you:server</code>, <code>require_mention: true</code>. Allowlist the <em>exact</em> MXID: failures look like silence. <code>gh auth login</code> separately.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s53b6">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>From HiRSE demo 3 setup. Warn: a silent fallback to a free model when auth<br />
+expires is itself a failure mode (silent degradation). Pin it or log it.</p></aside>
+</section>
+<section data-id="s54" data-title="Backup: Hermes vs OpenCode" data-background-color="#ffffff">
+  <div class="sl-block" data-block-type="shape" style="width: 24px; height: 720px; left: 0px; top: 0px;" data-block-id="s54b1">
+    <div class="sl-block-style" style="z-index: 1; opacity: 1;"><div class="sl-block-content" data-shape-type="rectangle" style="z-index: 1;"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 24 720"><rect class="shape-element" x="0" y="0" width="24" height="720" fill="#00549F"></rect></svg></div></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 40px;" data-block-id="s54b2">
+    <div class="sl-block-content" style="z-index: 10; color: #00549F; font-size: 40px; text-align: left;"><b>Backup: Hermes vs OpenCode</b></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 120px;" data-block-id="s54b3">
+    <div class="sl-block-content sh-body" style="z-index: 10; color: #1F1F1F; font-size: 26px; text-align: left;"><table>
+<thead>
+<tr>
+<th></th>
+<th>OpenCode</th>
+<th>Hermes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shape</td>
+<td>a session you open</td>
+<td>a daemon that stays up</td>
+</tr>
+<tr>
+<td>Surface</td>
+<td>terminal, IDE</td>
+<td>Matrix, Slack, cron, webhooks</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>SKILL.md</code> folders</td>
+<td>same format + registry, updates, audits</td>
+</tr>
+<tr>
+<td>Config</td>
+<td><code>opencode.json</code></td>
+<td><code>~/.hermes/config.yaml</code></td>
+</tr>
+</tbody>
+</table></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 1150px; height: auto; left: 64px; top: 341px;" data-block-id="s54b4">
+    <div class="sl-block-content sh-caption" style="z-index: 10; color: #666666; font-size: 18px; text-align: left;"><p>One skill folder (e.g. <code>ai-provenance/</code>) installed once works in Claude Code, OpenCode and Hermes. The rules travel with the repository, not with the tool.</p></div>
+  </div>
+  <div class="sl-block" data-block-type="text" style="width: 800px; height: auto; left: 64px; top: 680px;" data-block-id="s54b5">
+    <div class="sl-block-content" style="z-index: 10; color: #999999; font-size: 14px; text-align: left;">Small agents, traceable science · Münster, 10 Dec 2026</div>
+  </div>
+  <aside class="notes"><p>From HiRSE ("one skill, three harnesses" + comparison table).</p></aside>
+</section>
+
+</div></div>
+<script>
+var SLConfig = {"deck": {"id": 1, "slug": "muenster-2026-12-10", "title": "Small agents, traceable science", "description": "M\u00fcnster, 10 Dec 2026", "width": 1280, "height": 720, "margin": 0.05, "notes": {}, "theme_font": "montserrat", "font_typekit": null, "font_google": null, "user": {"username": "santiagocasas", "name": "Santiago Casas"}}, "theme": {"font_typekit": null, "font_google": null}};
+SLConfig.fonts_url = 'lib/fonts/';
+</script>
+<script src="lib/reveal.js"></script>
+<script src="lib/reveal-plugins.js"></script>
+<script src="lib/offline.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280, height: 720, margin: 0.05,
+  hash: true, controls: true, progress: true, mouseWheel: false,
+  showNotes: false, slideNumber: true, fragmentInURL: true,
+  autoSlide: 0, autoSlideStoppable: true,
+  autoAnimateMatcher: SL.deck.AutoAnimate.matcher,
+  center: false, shuffle: false, loop: false, rtl: false,
+  navigationMode: 'default', transition: 'slide', backgroundTransition: 'slide',
+  highlight: { escapeHTML: false },
+  plugins: [ RevealZoom, RevealNotes, RevealMarkdown, RevealHighlight ]
+});
+</script>
+</body></html>

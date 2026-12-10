@@ -1,0 +1,149 @@
+(Transcribed by TurboScribe. Go Unlimited to remove this message.)
+
+Welcome to the Here's a Summer of AI for RSE. If you want to learn more on how AI is changing the way we write and work with research software, this collection of episodes is for you. Hello and welcome to a new video of the Here's a Summer of AI for Research Software Engineering, 2026.
+
+My name is Santiago Casas, I sit at the Department of Forging, Status Management of the institution of Wissenschaft's information, so scientific information of the German Aerospace Center, DLR. You can find my LinkedIn here, Santiago Casas Castro, and you can find more information about my work and my previous occupations. So in this video, I'm going to explain to you a little bit how and what I automatized using AI agents, especially in everyday research workflows.
+
+So sometimes some things break, sometimes it works, and sometimes I think humans still have to be the main author of a few of these tasks. So I'm a metadata scientist, so I'm not really a research software engineer, but I have the same problems. I deal with GitHub repositories, I deal with continuous integration tests, a lot of software, a lot of API endpoints, databases, and so on.
+
+Most of my work is for the Helmholtz Metadata Collaboration, so we have a very interdisciplinary collaboration of scientists from all possible fields, from geosciences to health, to AI, to physics, and we all have the same problems, right? We have some data, and we have to annotate this data, we have to explain this data to other people, and we have to use metadata, which is information about data. And to make this, you know, interoperable, we need to have standards of metadata, and everyone has their own standards, so we need to sometimes map between these standards, and the standards need to have some certain control vocabularies, and this is where ontologies enter as well. I'm not going to explain here what that means, but essentially, with ontologies, we can have control vocabularies, a defined taxonomy of our field of research, and if we connect all these things together, we end up with things like knowledge graphs, which are a way of connecting different metadata records to each other, for instance, or connecting the datasets themselves in a graph-based way. 
+
+This is a very generic concept, and I think it's very, very important nowadays for research data management, and especially we want to do things in a fair way. Fair means findable, accessible, interoperable, and reusable. So this allows us to, you know, reuse our science, our data, pass it to other researchers, be open about how we manage to get some results, improve our publication. 
+
+So fair is an ideal and is a philosophy. So again, for someone like me, I have, you know, most of the time, small, messy, repetitive glue work, right? I'm not working directly on improving a specific measurement, but I am trying to connect the research of many, many, many scientists together. So I'm going to explain these agents and this approach with a code I made, which is called M2S3OMGraph.
+
+It's a code that I will, as I will explain shortly, helps you to map different metadata standards to each other. So the code was not a complicated part, right? I did it with AI agents mostly by, you know, interacting and asking myself questions and asking the agents some questions. So I think the generative process of producing Python code in this case was not a problem. 
+
+The problem is how to connect things, how to prove that something is working, how to, you know, trust what I did. And I think that's what I also want to convey with this small video. So there are some words I keep using, which are model endpoint is basically in the case of LLMs and providers is where, you know, the tokens come from. 
+
+So where the LLM is hosted. In the case of this video, I will use Labrador hosted at Helmholtz. I think it's a really, really interesting and very promising approach from Helmholtz to provide researchers with their own open weight models, access to them.
+
+And we can use in pipelines, in coding, in, you know, writing. They have really not so much budget, not so many people, but for the budget they have, they do a really amazing job. They always keep models up to date.
+
+And you can find in the latest open weight models that can be run on this supercomputing cluster. So a harness is a program that drives the model. So there is cloud code, which is very famous. 
+
+There is open code, which is open source. And it connects to many providers. And there is hermans, which I will also explain, which is a little bit more powerful, but also a bit more dangerous because it has access, possible access to things like messaging, email, and other things that you might want to automate.
+
+Skill. A skill is a folder of instructions, essentially, that get added to your context. But also, these instructions can run tools and these tools can run scripts.
+
+So the harness can load a skill depending on the task at hand. You can always ask in, you know, explicitly for the skill, or you can let the agent decide on the goal which skills it needs to do. And the good thing about them is that you can pour them from one harness to another, from one computer to another.
+
+And essentially, what we call nowadays in, you know, 2026 an agent is essentially a harness plus a model plus skills pointed at a task running for some time in an autonomous or semi-autonomous way. I will show you three demos during this presentation. One is like simply, you know, work a little bit with this mapping extraction.
+
+The other one is to, you know, about the provenance. Who did what? Was it the AI? Was it me? And it's, you know, a new approach suggested by a colleague of mine in which you can track this interaction that you have with agents. And finally, I will show you how to automate certain, you know, day-to-day tasks of a research engineer or a scientist using some messaging tools like metrics on element which now is very much used at Helmholtz.
+
+I will publish this repository. So essentially this video, the slides and the scripts in a repo once this is on YouTube. And my idea with this was to try to show as much as I can on the camera, live coding it.
+
+So if something fails, you know, bear with me. But I try to, you know, use AI to produce these scripts so that they are more or less robust. So the first harness I use is open code. 
+
+You can see it on the lower part of the screen, but later on we will go into the live demos. Open code essentially runs on your terminal mostly, but it also has a web UI. I have here connected to GPT, but for the demos I will use Bladador.
+
+So there is, you know, in general when you use Bladador, there is no risk of leaving the Helmholtz infrastructure. So the servers are in Germany, data is erased. There is no telemetry or tracking or anything. 
+
+So you can be saved with your research there. Essentially you install open code by following these scripts that you can see here. I recommend a lot the website of open code.
+
+And then you go to your folder and you start a session. Every session is, you know, contained in a single folder. You cannot easily go between folders in open code, but that's actually part of the design.
+
+These are the configurations that you need to set if you want to use Bladador. This is, you know, this can be found on the Bladador website as well. But it's essentially very simple. 
+
+You just get an API key, you point to this endpoint and then you can choose between different models. I recommend and also they recommend to use Alias code for coding, Alias files for quick questions and Alias huge for reasoning tasks that take longer and have, you know, you require a longer context. Open code has two models. 
+
+You can see here on the lower part of the screen, it has plan and build. Let me make this a little bit bigger, right? So with tab, you can switch between build and plan. However, you know, you can also install further agents. 
+
+You can go to open code and there's a list of plug-ins, extensions and so on. There's something like, for instance, get ship done where you get, you know, different agents that can, you know, for instance, work in more exploratory ways, in more software engineering ways. And you can also launch sub agents and so on and so forth.
+
+But essentially, I just use plan and build. Plan is where you have some discussion, where you read, where you explore, where you ask and answer questions. And once you have a very precise to-do list and tasks, you just go to build and then you just basically make the code with the AI agent.
+
+You also have to decide which model to use where. Again, for planning, I think it's very useful to have something that has a larger context window. So sometimes more expensive models. 
+
+And then for building, since you have precise instructions, it's good to have a quick model that can go very quickly, write quickly and run some scripts quickly because everything should be already set up. Great. So as I said, skills are portable instructions. 
+
+You can install them in the best way with MTX skills. This is here, detailed on this website. You can find skills for absolutely everything you need.
+
+And once you install them for one harness, you can also copy or essentially share it with the other harnesses. Most of the harnesses use the Claude convention. So if you have them under dot Claude, they will find them. 
+
+Otherwise, you have them under dot agents or dot open code. Again, as I will say later on in the demo, things like Hermes are capable of creating their own agents, sorry, creating their own skills, updating the skills with the memory, with the instructions. So when you learn, for instance, how to do a new thing on the terminal, this will be written to a skill.
+
+So then the next time you don't have to go through this process of learning again. Yes, so I recommend a lot skills to this age. Again, it's not necessary. 
+
+At the end of the day, skills are just files with instructions. You can also find skills somewhere else. But this is more or less at the moment, one of the biggest, let's say, libraries of skills that you can find.
+
+And as I said before, there is absolutely everything here. We will use this skill later on, and we will explain where it comes from and what it does. So first of all, to have an idea of what the repository is doing, I will not go too much into this.
+
+You can find the link here and also at the end of the video. This is essentially a crosswalk. So a mapping between metadata standards, right? There is standards such as data site, Dublin Core for writing records about publication.
+
+So who is the author? Who is the contributor? What is the persistent identifier, date, journal, et cetera, et cetera. And since these standards have different vocabularies and different ways of expressing the same information, it's important to map one to the other. For instance, if you have a library in some institution that uses a standard and you want to map it to another library of another institution, this might be useful.
+
+So what I did in this project is that most of these mappings were simply documents. They were PDFs, Excel files, doc files, some website, and there was no way of tracking this back, right? It was just a document. So what I did using AI was to read and parse all this prose, all this text, and convert these mappings into a format called tripleSOM. 
+
+It's a standard for ontology mappings and essentially writing them as a graph. So I can connect one standard to the next, to the next, and so on. And sometimes the mappings are not found in the text. 
+
+So that's where I use Blavelador to try to propose a new mapping. And so if the parsing was not completed by the Python code, then Blavelador was proposing a mapping, and I was checking it manually and saying, okay, this makes sense, and I was writing it to the files. So essentially, this is a way of having some hybrid LLM human-assisted pipeline, in which, first of all, the human writes some code, of course, with the use of AI, makes sure that everything is deterministic, and then if it fails, you go to an LLM for completeness.
+
+Of course, you have to check this again. However, what I did not happen at the time when I did this repository was this provenance of AI. So at the moment, I don't know what I did and what AI did, and this is what I'm going to show you in demo two.
+
+So in demo one, I'm going to go through this graph that I created a mapping. So you have your double-core data side, ABCD, double-core, lots of different standards, and there's ways of mapping one to the other. As I extracted from these rules, these rules were published by the Research Data Alliance on their website.
+
+However, this was the first time that they were converted into a graph. And yeah, essentially, we will, in demo one, do a very simple test where we ask the agent to modify the color here, and then we will go to a little bit more complicated examples where I asked the agent to provide a specific provenance in the triple SLM file to where this mapping came from. So see you, prepare your terminals, and see you at demo one.
+
+All right, so now after explaining what the M2 S3 ohm repository and project is, let's go to the terminal and let's do some live coding with open code as agent harness. So I have prepared using also agents repository with some scripts that allow me to do this live demonstration. So first of all, let's check what's the status of my repository.
+
+It says that everything's present, open code is not installed, so I can install it on camera for you, and also download and git clone my repo and show you everything live. So first of all, let's then run the command, which allows me to enter into this demonstration. You can see here that open code is not installed.
+
+So we can install it using this command. The installation script basically shows you what we're running, and it shows you the, of course, live installation. Right now it's downloading from the website of open code the script and running it in this new home repository.
+
+You can see on the lower left side of the video, the website of open code, it has a very good documentation, it has lots of information, so I really recommend you to do that and check it out. Now going back to the terminal, we see that now open code is installed. Usually it comes with some predefined configurations and some free models, and they have some subscriptions and some free models that you can run even without paying.
+
+But I do, of course, recommend you to have your own subscription either to OpenAI, Anthropic, or to WLRS we are doing now. So I'm going to run this script, which is going to show you the configuration that I'm going to write into the open code JSON config file. Let me clear this here so you can see it better.
+
+So now this is what we're going to write into the config file. This is the API endpoint, this is my Blavdador API key, which I have as an environment variable, but I will, of course, delete after the video just in case. And we are going to use the three models of Blavdador, which are alias code, alias fast, and alias huge.
+
+They represent certain LLMs that you can find on Blavdador's website. And they're recommended, of course, this one for coding, this one for quick questions, for quick chatting, and alias huge is when you require much more work, much more reasoning, or access to tools, which might take longer time. As you can see, an open code has two agent modes, planning and building.
+
+So for planning, I'm going to use alias huge, so it's going to reason more, it's going to explore more. And for building, which is essentially coding, I'm going to use alias code. All right, so now what I need to run is this, so I can prepare the workspace.
+
+This is going to download, so basically git clone my project, and we can then go into it and make some small modifications. On the meantime, remember that in the slides, I have explained to you what this repo is doing. So the first demo is going to simply change the color of this graph, which is a very simple task, but sometimes it's annoying, right? You have some plot, you have to find a specific place in the code where this color is defined, and for this kind of small tasks, AI is really, really useful.
+
+So now let's, as my script is saying, let's move into my M2S3OM graph code, and now we can open code. Let's see, it takes some time to load the configuration the first time. So as you saw before, we have two modes, planning mode with alias huge, and build mode with alias code.
+
+You change between them with the tab key. There is many other commands with control B, for instance, switching the model, switching the session, changing the agents, and many other things, which sadly I cannot explain in this short video. Now, since this is a very small task, we just want to change the color of this graph.
+
+We will go to build mode. So now let me go into the slides again. As you can see here, the fair data commons, you will see it in a second, have the color green, which are these two here, and I just want to change them to color blue.
+
+That's a very, very easy task. So first of all, in the terminal, then once again, I have another tab where I can also as well go into the environment, and then I can actually go into where this graph is generated. I have to here cd into the repo.
+
+Let me copy the command. Once I'm here, I can run this command that you will see on the screen. Essentially, it's web serving this graph, and it's going to be served in this port 80.10. So when I go now to the slides and I open the browser here, it's going to show me this, and I will load here the sources and services.
+
+So you see that these two nodes are from the fair data commons group, and I will just ask open code to change this color to blue. So I'll go back to the terminal, and here I go to my other tab, and I tell open code in the data crosswalks.humanman.json. The fair data commons nodes are in color green. Please change it to color DLR blue.
+
+DLR blue is a color that I have from my template for the presentations. So right now, open code is simply going to, first of all, explore the code base, reading different files. I told, as I said before, the more specific URL, the better.
+
+So I told where it is, it found the color, and it's going to change it from green to blue, especially, well, exactly in the fair data commons node. That's it. It was a very simple task, and it took a few seconds.
+
+So now here we need to reload the website. Let's do it again. So if I reload here, you see that it changed to blue.
+
+So this is a way for beginners how to use open code and your blah-blah-blah agents for very, very simple tasks, which are sometimes tedious or sometimes too technical. And as you can see, you've got resolved in a couple of seconds. All right, now let's look at plan mode, which is a bit more interesting for longer tasks.
+
+So let's switch to plan mode, and let's try to do something different this time. I want to add some provenance flag for this graph. At the moment, this triple SOM export is just emitting the mapping, but it's not saying where it comes from or how it was produced.
+
+So I can copy the prompt because otherwise it would take me too long to type it. So first of all, I tell the agent to read agentsMD. AgentsMD is this file that is created when you open open code and you type slash init.
+
+It analyzes your repository and it creates a file called agentsMD with all the information about your repo, how it works, where are the scripts, where are the files located. So I'm telling open code to read that file and also to read the Python file where the triple SOM is generated. And I'm going to say that I want to add a check provenance flag.
+
+So I'm going to copy that. Let me copy it line by line otherwise you will not see it on the screen. And we will see how this is then running in open code.
+
+So it's going to generate a new type of field with the provenance of this mapping. And this last line is not very necessary, but sometimes it's good to say it again. In plan mode, open code is not going to touch any of your files.
+
+It's not going to run any dangerous script. Anyway, it's always going to ask for permission. But in plan mode, it's only going to analyze and create some to-do lists, ask some questions and generate a plan.
+
+But still, it's always good to be very specific, very precise, and the more precise you are, the better your results. So now let's run this. You can see that I am running alias huge.
+
+In alias huge, we can see the thinking or the reasoning of the model. First of all, it has a clear picture now. After reading this, it knows where the path is located, where is the provenance, where everything is coming from.
+
+And it's telling me there's a missing field, right? So there is no citation or source chunk ID from this mapping. So at the moment, the mapping from one standard to another is just written down, but it's not writing where it's coming from. How do you know that this mapping exists? So you can see here how the agent is thinking.
+
+So this think tag is the reasoning, the internal reasoning of the model, and this is what's printing for us users, as humans. Now it's thinking about, you know, if I do this, maybe this breaks. If I do that, maybe this doesn't work.
+
+And this thing can go on for a while. As you can see here, we have probably exceeded the requests of open code.
+
+(This file is longer than 30 minutes. Go Unlimited at https://turboscribe.ai/ to transcribe files up to 10 hours long.)
