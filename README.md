@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/generated_image.png" alt="agentic-tools logo" width="180">
+</p>
+
 # agentic-tools
 
 A grab bag of the agentic-coding plumbing I actually use day to day: a
