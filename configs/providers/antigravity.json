@@ -1,0 +1,58 @@
+{
+  "antigravity": {
+    "name": "Antigravity (CLIProxyAPI)",
+    "package": "aisdk:@ai-sdk/openai-compatible",
+    "settings": {
+      "baseURL": "http://localhost:8317/v1",
+      "apiKey": "{env:CLIPROXY_API_KEY}",
+      "modelsDiscovery": {
+        "enabled": true,
+        "timeoutMs": 15000,
+        "smartModelName": false,
+        "models": {
+          "excludeBy": [
+            {
+              "field": "owned_by",
+              "equals": "anthropic"
+            }
+          ]
+        }
+      }
+    },
+    "models": {
+      "gemini-3-flash": {
+        "name": "Gemini 3 Flash"
+      },
+      "gemini-3.1-pro-low": {
+        "name": "Gemini 3.1 Pro Low"
+      },
+      "gemini-3.1-flash-lite": {
+        "name": "Gemini 3.1 Flash Lite"
+      },
+      "gemini-3.1-flash-image": {
+        "name": "Gemini 3.1 Flash Image"
+      },
+      "gemini-3.5-flash-lite": {
+        "name": "Gemini 3.5 Flash Lite"
+      },
+      "gemini-3.6-flash-high": {
+        "name": "Gemini 3.6 Flash High"
+      },
+      "gemini-3.7-flash-high": {
+        "name": "Gemini 3.7 Flash High"
+      },
+      "gemini-3.8-flash-high": {
+        "name": "Gemini 3.8 Flash High"
+      },
+      "gemini-pro-agent": {
+        "name": "Antigravity Gemini Pro Agent"
+      },
+      "claude-opus-4-6-thinking": {
+        "name": "Claude Opus 4.6 Thinking (Antigravity)"
+      },
+      "gpt-oss-120b-medium": {
+        "name": "GPT-OSS 120B Medium (Antigravity)"
+      }
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "saia": {
+    "name": "SAIA (GWDG)",
+    "package": "aisdk:@ai-sdk/openai-compatible",
+    "settings": {
+      "baseURL": "https://chat-ai.academiccloud.de/v1",
+      "apiKey": "{env:SAIA_API_KEY}",
+      "modelsDiscovery": {
+        "enabled": true,
+        "modelInfoFormat": "models.dev",
+        "timeoutMs": 15000,
+        "smartModelName": true,
+        "cache": {
+          "enabled": true,
+          "ttlSeconds": 86400
+        },
+        "models": {
+          "excludeBy": [
+            {
+              "field": "status",
+              "equals": "unavailable"
+            },
+            {
+              "field": "id",
+              "match": "embedding"
+            }
+          ]
+        }
+      }
+    },
+    "models": {
+      "qwen3-coder-next": {
+        "name": "Qwen3 Coder Next",
+        "capabilities": {
+          "input": [
+            "text"
+          ],
+          "output": [
+            "text"
+          ]
+        }
+      },
+      "qwen3.8-27b": {
+        "name": "Qwen3.8 27B",
+        "capabilities": {
+          "input": [
+            "text",
+            "image"
+          ],
+          "output": [
+            "text"
+          ]
+        }
+      },
+      "qwen3.6-35b-a3b": {
+        "name": "Qwen3.6 35B A3B",
+        "capabilities": {
+          "input": [
+            "text",
+            "image"
+          ],
+          "output": [
+            "text"
+          ]
+        }
+      },
+      "qwen3.5-397b-a17b": {
+        "name": "Qwen3.5 397B A17B",
+        "capabilities": {
+          "input": [
+            "text",
+            "image"
+          ],
+          "output": [
+            "text"
+          ]
+        }
+      },
+      "qwen3-30b-a3b-instruct-2507": {
+        "name": "Qwen3 30B A3B Instruct 2507",
+        "capabilities": {
+          "input": [
+            "text"
+          ],
+          "output": [
+            "text"
+          ]
+        }
+      },
+      "deepseek-v4-flash-0731": {
+        "name": "DeepSeek V4 Flash",
+        "capabilities": {
+          "input": [
+            "text"
+          ],
+          "output": [
+            "text"
+          ]
+        }
+      },
+      "gemma-4-31b-it": {
+        "name": "Gemma 4 31B IT",
+        "capabilities": {
+          "input": [
+            "text",
+            "image"
+          ],
+          "output": [
+            "text"
+          ]
+        }
+      },
+      "glm-5.3-flash": {
+        "name": "GLM 5.3 Flash",
+        "capabilities": {
+          "input": [
+            "text",
+            "image"
+          ],
+          "output": [
+            "text"
+          ]
+        }
+      },
+      "glm-5.3": {
+        "name": "GLM 5.3",
+        "capabilities": {
+          "input": [
+            "text"
+          ],
+          "output": [
+            "text"
+          ]
+        }
+      },
+      "mistral-large-4-1t-a52b": {
+        "name": "Mistral Large 4",
+        "capabilities": {
+          "input": [
+            "text",
+            "image"
+          ],
+          "output": [
+            "text"
+          ]
+        }
+      },
+      "meta-llama-3.1-8b-instruct": {
+        "name": "Llama 3.1 8B Instruct",
+        "capabilities": {
+          "input": [
+            "text"
+          ],
+          "output": [
+            "text"
+          ]
+        }
+      }
+    }
+  }
+}

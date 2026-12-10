@@ -1,0 +1,31 @@
+# Local secrets and state that must never be committed
+config.yaml
+*.pem
+*.key
+auth.json
+*.smolmachine
+opencode-password
+blablador-key
+.cli-proxy-api/
+*.token
+
+# Packed smolvm artifacts: multi-hundred-MB executables, build output only.
+# Ship them as release assets, never in git.
+opencode-agent-launcher
+opencode-blablador*
+*.vm
+*.img
+
+# Caches and build output
+__pycache__/
+*.py[cod]
+node_modules/
+.venv/
+*.tar
+*.tar.gz
+
+# Editor and OS noise
+.DS_Store
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# opencodesmolmachinevps - attach this laptop's OpenCode to the smolvm machine on the VPS.
+#
+# Usage:
+#   opencodesmolmachinevps            # open the SSH tunnel if needed, then attach (--auto)
+#   opencodesmolmachinevps status     # show whether the VPS machine is running
+#   opencodesmolmachinevps start      # start the VPS machine (keeps its disk and sessions)
+#   opencodesmolmachinevps stop-tunnel
+#   opencodesmolmachinevps -- <args>  # extra arguments passed to opencode
+#
+# Environment overrides: VPS (required, user@host), MACHINE, PORT, PASS_FILE
+# (relative to the remote home, or an absolute path).
+
+set -euo pipefail
+
+VPS="${VPS:?set VPS=user@host, for example VPS=user@your-vps}"
+MACHINE="${MACHINE:-opencode-blablador-v245}"
+PORT="${PORT:-4096}"
+PASS_FILE="${PASS_FILE:-.config/opencode-smolmachine/opencode-password}"
+# A non-interactive ssh command does not load the profile that adds ~/.local/bin.
+SMOLVM='~/.local/bin/smolvm'
+
+usage() {
+    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+tunnel_up() {
+    (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null
+}
+
+open_tunnel() {
+    if tunnel_up; then
+        return 0
+    fi
+    ssh -N -f \
+        -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes \
+        -L "$PORT:127.0.0.1:$PORT" "$VPS"
+    printf 'tunnel    localhost:%s -> %s\n' "$PORT" "$VPS" >&2
+}
+
+cmd="${1:-attach}"
+case "$cmd" in
+    -h|--help) usage; exit 0 ;;
+    status)
+        ssh "$VPS" "$SMOLVM machine status --name $MACHINE"
+        ;;
+    start)
+        ssh "$VPS" "$SMOLVM machine start --name $MACHINE"
+        ;;
+    stop-tunnel)
+        pkill -f "ssh -N.*-L $PORT:127.0.0.1:$PORT" && printf 'tunnel closed\n' || printf 'no tunnel running\n'
+        ;;
+    attach|--)
+        [ "$cmd" = -- ] && set -- attach "$@"
+        shift || true
+        [ "${1:-}" = -- ] && shift
+        open_tunnel
+        case "$PASS_FILE" in /*) remote_pass="$PASS_FILE" ;; *) remote_pass="~/$PASS_FILE" ;; esac
+        OPENCODE_PASSWORD="$(ssh "$VPS" "cat $remote_pass")"
+        export OPENCODE_PASSWORD
+        exec opencode --auto --server "http://127.0.0.1:$PORT" "$@"
+        ;;
+    *)
+        printf 'opencodesmolmachinevps: unknown command: %s\n' "$cmd" >&2
+        usage >&2
+        exit 2
+        ;;
+esac

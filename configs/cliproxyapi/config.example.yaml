@@ -1,0 +1,129 @@
+# CLIProxyAPI - example configuration
+#
+# Copy to ~/cliproxyapi/config.yaml (mode 600) and replace every
+# <CHANGE_ME> placeholder. The real file holds API keys, so it must never be
+# committed anywhere.
+#
+# Upstream: https://github.com/router-for-me/CLIProxyAPI
+# Management panel: https://github.com/router-for-me/Cli-Proxy-API-Management-Center
+#
+# This is a faithful skeleton of a working v8 config with all secrets removed;
+# every key below is one the upstream binary accepts.
+
+config-version: 8
+
+server:
+  # Bind to loopback only. Never expose the proxy directly to the network.
+  host: 127.0.0.1
+  port: 8317
+  trusted-proxies: []
+  tls:
+    enable: false
+    cert: ""
+    key: ""
+  commercial-mode: false
+  discovery:
+    enabled: false
+
+management:
+  # true = the management API is reachable from other hosts. Keep it false.
+  allow-remote: false
+  # Secret used by the management centre. Generate with:
+  #   openssl rand -hex 30
+  secret-key: "<CHANGE_ME-60-hex-chars>"
+  disable-control-panel: false
+  panel-github-repository: https://github.com/router-for-me/Cli-Proxy-API-Management-Center
+
+access:
+  # Keys your clients (OpenCode, scripts, ...) present to the proxy.
+  # Generate one with:  openssl rand -hex 25
+  # Then point the client at http://localhost:8317/v1 with this key.
+  api-keys:
+    - "<CHANGE_ME-client-key>"
+
+routing:
+  strategy: round-robin
+  session-affinity: false
+  session-affinity-ttl: 1h
+  session-affinity-subagents: true
+  force-model-prefix: false
+  retry:
+    request-retry: 3
+    max-retry-credentials: 0
+    max-retry-interval: 30
+  cooldown:
+    disable-cooling: false
+    save-cooldown-status: false
+    transient-error-cooldown-seconds: 0
+
+requests:
+  # Optional upstream HTTP(S) proxy, e.g. "http://proxy.example.org:3128".
+  proxy-url: ""
+  passthrough-headers: false
+  nonstream-keepalive-interval: 0
+
+oauth:
+  # Credentials obtained by `cli-proxy-api --login ...` are stored here.
+  auth-dir: ~/.cli-proxy-api
+  providers:
+    aistudio:
+      ws-auth: true
+    codex:
+      response-steering: false
+      disable-codex-cloaking: false
+      stream-bootstrap-buffering: false
+      stream-bootstrap-timeout: "0"
+      optimize-multi-agent-v2: false
+      orphan-delegation-compatibility: false
+      model-level-cooling: false
+      live-media-relay:
+        enabled: false
+        max-sessions: 32
+        disable-private-remote-ips: false
+        public-ip: ""
+        udp-port-min: 0
+        udp-port-max: 0
+    claude:
+      model-level-cooling: false
+      disable-claude-cloak-mode: false
+      claude-code:
+        disable-cloaking-model-list: false
+    antigravity:
+      antigravity-credits: true
+    xai:
+      inject-x-search: false
+
+multimedia:
+  disable-image-generation: false
+  video-result-auth-cache-ttl: 3h
+
+observability:
+  logs:
+    debug: false
+    logging-to-file: false
+    logs-max-total-size-mb: 0
+    error-logs-max-files: 10
+    request-log: false
+  usage:
+    usage-statistics-enabled: false
+    redis-usage-queue-retention-seconds: 60
+  pprof:
+    enable: false
+    addr: 127.0.0.1:8316
+
+plugins:
+  enabled: false
+  dir: plugins
+  configs:
+    example:
+      enabled: true
+      priority: 1
+      config1: true
+      config2: string
+      config3: 3
+      mode: safe
+      config-list:
+        - a
+        - b
+      config-object:
+        mode: safe

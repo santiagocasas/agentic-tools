@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# opencode-ssh - run OpenCode against a remote machine over one shared SSH connection.
+#
+# Usage:
+#   opencode-ssh HOST [OPENCODE_ARGS...]
+#
+# Opens (or reuses) an SSH control master for HOST, then starts opencode with
+# OPENCODE_SSH_HOST set, so tools that need to run commands on that host can
+# multiplex over the existing connection instead of authenticating again.
+# The socket lives at ~/.ssh/cm-HOST and survives between invocations, so the
+# second call is instant.
+#
+# Pair this with the remote agent (agents/remote.md in this repository), whose
+# ssh_connect / ssh_disconnect tools expect exactly this kind of connection.
+# Close a connection with:  ssh -O exit -S ~/.ssh/cm-HOST HOST
+#
+# HOST must be an SSH config alias or hostname: letters, digits, '.', '_', '-'
+# only, and it may not start with '-' or '.'.
+
+set -euo pipefail
+
+if [ "$#" -lt 1 ]; then
+    printf 'Usage: opencode-ssh HOST [OPENCODE_ARGS...]\n' >&2
+    exit 2
+fi
+
+host="$1"
+shift
+
+case "$host" in
+    ''|*[!A-Za-z0-9._-]*|[-._]*)
+        printf 'opencode-ssh: invalid SSH host alias: %s\n' "$host" >&2
+        exit 2
+        ;;
+esac
+
+socket="$HOME/.ssh/cm-$host"
+if ! ssh -O check -S "$socket" "$host" >/dev/null 2>&1; then
+    # A stale socket from a rebooted host makes the next connect fail.
+    if [ -e "$socket" ] || [ -L "$socket" ]; then
+        rm -f "$socket"
+    fi
+    ssh -M -S "$socket" -fN "$host" || exit
+fi
+
+export OPENCODE_SSH_HOST="$host"
+exec opencode "$@"

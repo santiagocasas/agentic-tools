@@ -1,0 +1,178 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "saia/deepseek-v4-flash-0731",
+  "default_agent": "plan",
+  "compaction": {
+    "auto": true,
+    "buffer": 10000
+  },
+  "plugins": [
+    "opencode-models-discovery@latest",
+    "@tarquinen/opencode-dcp@latest"
+  ],
+  "mcp": {
+    "servers": {
+      "anytype": {
+        "type": "local",
+        "command": ["npx", "-y", "@anyproto/anytype-mcp"],
+        "disabled": false
+      }
+    }
+  },
+  "providers": {
+    "blablador": {
+      "name": "BlaBlador AI",
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "settings": {
+        "baseURL": "https://api.helmholtz-blablador.fz-juelich.de/v1",
+        "apiKey": "{env:BLABLADOR_API_KEY}",
+        "timeout": 600000,
+        "headerTimeout": 180000,
+        "chunkTimeout": 120000,
+        "modelsDiscovery": {
+          "enabled": true,
+          "modelInfoFormat": "vllm",
+          "timeoutMs": 15000,
+          "smartModelName": false,
+          "cache": {
+            "enabled": true,
+            "ttlSeconds": 86400
+          },
+          "models": {
+            "excludeBy": [
+              { "field": "id", "match": "embedding" },
+              { "field": "id", "match": "^gpt-3\\.5-turbo$" },
+              { "field": "id", "match": "^text-davinci-003$" },
+              { "field": "id", "match": "whisper" },
+              { "field": "id", "match": "[Aa]nonymizer" },
+              { "field": "id", "match": "^alias-image$" },
+              { "field": "id", "match": "Qwen-Image" },
+              { "field": "id", "match": "^alias-eve$" },
+              { "field": "id", "match": "EVE-Instruct" },
+              { "field": "id", "match": "[Aa]pertus" }
+            ]
+          }
+        }
+      },
+      "models": {
+        "alias-fast": {
+          "modelID": "alias-fast",
+          "name": "BlaBlador Fast",
+          "limit": { "context": 131072, "output": 32000 },
+          "settings": { "reasoningEffort": "low" }
+        },
+        "qwen38-27b-think-low": {
+          "modelID": "alias-qwen38-27b",
+          "name": "Qwen3.8-27B (think low)",
+          "limit": { "context": 262144, "output": 32000 },
+          "settings": { "reasoningEffort": "low" }
+        },
+        "qwen38-27b-think-medium": {
+          "modelID": "alias-qwen38-27b",
+          "name": "Qwen3.8-27B (think medium)",
+          "limit": { "context": 262144, "output": 32000 },
+          "settings": { "reasoningEffort": "medium" }
+        },
+        "alias-deepseek-v4-pro-0813": {
+          "modelID": "alias-deepseek-v4-pro-0813",
+          "name": "DeepSeek-V4-Pro",
+          "limit": { "context": 1048576, "output": 32000 },
+          "settings": { "reasoningEffort": "high" }
+        },
+        "alias-kimi-k3-1m": {
+          "modelID": "alias-kimi-k3-1m",
+          "name": "Kimi-K3-1M",
+          "limit": { "context": 1048576, "output": 32000 },
+          "settings": { "reasoningEffort": "high" }
+        },
+        "alias-muse": {
+          "modelID": "alias-muse",
+          "name": "Muse Glimmer 30B",
+          "limit": { "context": 32768, "output": 8192 }
+        }
+      }
+    },
+    "saia": {
+      "name": "SAIA (GWDG)",
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "settings": {
+        "baseURL": "https://chat-ai.academiccloud.de/v1",
+        "apiKey": "{env:SAIA_API_KEY}",
+        "modelsDiscovery": {
+          "enabled": true,
+          "modelInfoFormat": "models.dev",
+          "timeoutMs": 15000,
+          "smartModelName": true,
+          "cache": {
+            "enabled": true,
+            "ttlSeconds": 86400
+          },
+          "models": {
+            "excludeBy": [
+              { "field": "status", "equals": "unavailable" },
+              { "field": "id", "match": "embedding" }
+            ]
+          }
+        }
+      },
+      "models": {
+        "deepseek-v4-flash-0731": {
+          "name": "DeepSeek V4 Flash",
+          "capabilities": { "input": ["text"], "output": ["text"] }
+        },
+        "mistral-large-4-1t-a52b": {
+          "name": "Mistral Large 4",
+          "capabilities": { "input": ["text", "image"], "output": ["text"] }
+        },
+        "glm-5.3": {
+          "name": "GLM 5.3",
+          "capabilities": { "input": ["text"], "output": ["text"] }
+        },
+        "qwen3.8-27b": {
+          "name": "Qwen3.8 27B",
+          "capabilities": { "input": ["text", "image"], "output": ["text"] }
+        }
+      }
+    },
+    "antigravity": {
+      "name": "Antigravity (CLIProxyAPI)",
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "settings": {
+        "baseURL": "http://localhost:8317/v1",
+        "apiKey": "{env:CLIPROXY_API_KEY}",
+        "modelsDiscovery": {
+          "enabled": true,
+          "timeoutMs": 15000,
+          "smartModelName": false,
+          "models": {
+            "excludeBy": [{ "field": "owned_by", "equals": "anthropic" }]
+          }
+        }
+      },
+      "models": {
+        "gemini-3.1-pro-low": { "name": "Gemini 3.1 Pro Low" },
+        "gemini-3.1-flash-lite": { "name": "Gemini 3.1 Flash Lite" },
+        "claude-opus-4-6-thinking": {
+          "name": "Claude Opus 4.6 Thinking (Antigravity)"
+        }
+      }
+    },
+    "anthropic": {
+      "name": "Anthropic (CLIProxyAPI)",
+      "package": "aisdk:@ai-sdk/anthropic",
+      "settings": {
+        "baseURL": "http://localhost:8317/v1",
+        "apiKey": "{env:CLIPROXY_API_KEY}",
+        "modelsDiscovery": { "enabled": false }
+      },
+      "models": {
+        "claude-sonnet-4-5": { "name": "Claude Sonnet 4.5" }
+      }
+    }
+  },
+  "agents": {
+    "build": { "model": "saia/deepseek-v4.1-flash-1017" },
+    "plan": { "model": "saia/mistral-large-4-1t-a52b" },
+    "title": { "model": "saia/glm-5.3" }
+  }
+}

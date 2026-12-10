@@ -1,0 +1,99 @@
+{
+  "model": "alias-clef",
+  "state": "You are routing tasks for a cosmology research repository (an RO-Crate demo with ontology/Turtle files, Python analysis scripts, a slide deck, and papers). The Blablador catalogue on 10 Dec 2026 contains these chat models, with the context window in tokens:\n\nSTABLE ALIASES\nalias-fast      = openai/gpt-oss-120b, 131072, cheap and fast, weaker reasoning\nalias-large     = Qwen3.8-Flash-Next-NVFP4, 262144, strong general purpose\nalias-huge      = MiMo-V2.6-Pro-RL, 1048576, frontier reasoning, expensive\nalias-code      = Qwen3.8-27B-FP8, 262144, code and tool use\nalias-embeddings= Qwen3-Embedding-8B, 8192 (embeddings endpoint only)\n\nEXPERIMENTAL GENERAL/FRONTIER\nalias-kimi-k3-1m = Kimi-K3.1-Pro, 1048576\nalias-mimo-v2.6-pro = MiMo-V2.6-Pro-RL, 1048576\nalias-mimo-v2.6-flash = MiMo-V2.6-Flash-RL, 524288\nalias-deepseek-v41-flash-booster = DeepSeek-V4.1-Flash, 1048576\nalias-glm-5.3-flash = GLM-5.3-Flash, 1048576\nalias-muse-spark = Muse-Spark-Open-816B-A42B, 1048576 (gated weights)\nalias-qwen4-35b = Qwen4-35B-A3B-FP8, 1048576\nalias-science   = Hydrogen-1.0, 262144, chemistry/materials/life sciences (gated weights)\nalias-apertus   = Apertus-v1.5-70B (Swiss AI), 262144, German/European languages (gated weights)\nalias-mistral-large = Mistral 4 Large, 262144, European\nalias-aleph-kolibri-1 = Kolibri-1.1, 262144\nalias-qwen38-quick = Swift-1.5-Qwen3.8-27b, 262144\nalias-hyperqwen = HyperQwen (Qwen3.8-27B), 150000\nalias-eve       = EVE-Instruct, earth observation\nalias-medgemma  = MedGemma 2 26B, medical, 131072\n\nMEDIA AND UTILITY\nalias-ocr       = LightOnOCR-3-4B, 262144, OCR via chat/completions with an image\nalias-image     = Qwen-Image-2.1, image generation AND editing, /images/generations\nalias-flux2     = FLUX.2-dev, image generation, NON-COMMERCIAL licence\nalias-video     = MiniMax-H3, video\nalias-voice-drama3 = Drama 3, text to speech, /audio/speech\nfaster-whisper-large-v3 = speech to text, /audio/transcriptions\nalias-visual-geometry = VGGT-Omega, 32768, 3D geometry, NON-COMMERCIAL research weights\nalias-anonymizer = ShinrAI PII 1.3, /anonymizer\nalias-qwen3-4b-embeddings (32768), alias-qwen3-8b-embeddings (8192)\nalias-qwen3-4b-reranker, alias-qwen3-8b-reranking (reranking endpoints)\nalias-clef      = Clef 27B decision model, 16384, /systemone only\n\nROUTING RULES\nDescriptive catalogue ids look like \"90 - Kimi-K3 1M on Juwels Booster\" or \"999 - FLUX.2-dev - An image generator (Black Forest Labs)\". They resolve to the same models as the aliases, but rate limits are keyed on the exact string, so a paraphrased or misspelled name silently falls into the slow default bucket. Only the five stable aliases are contractual; everything else is experimental and may move or disappear.\nScoring rubric for safety of hardcoding a name:\n  0 stable   = documented stable alias, name is a contract\n  1 mostly stable = alias exists but experimental tier\n  2 fragile  = descriptive id with spaces and prose, order-dependent number prefix\n  3 unsafe   = name borrowed from another vendor's API or legacy compatibility shim\n\nNow answer about which model a researcher at this institution should use for each task. Judge routing, not quality of a specific answer.",
+  "questions": {
+    "q1_refactor": {
+      "type": "choice",
+      "instructions": "A 40-file Python refactor in one agent session: rename a dataclass field across the package, update all call sites, keep imports consistent. Tool-call loops dominate and the whole diff has to stay consistent.",
+      "criteria": {
+        "alias-code": "purpose-built for code",
+        "alias-large": "strongest general purpose stable model",
+        "alias-huge": "largest context and strongest reasoning, most expensive",
+        "alias-fast": "cheapest and fastest"
+      }
+    },
+    "q2_german_prose": {
+      "type": "choice",
+      "instructions": "Draft 800 words of polished German prose for a physics colloquium: an introduction to research data management, meant to be read aloud to an audience of natural scientists.",
+      "criteria": {
+        "alias-large": "strongest stable general model, presumably decent German",
+        "alias-apertus": "Swiss model trained with emphasis on European languages",
+        "alias-mistral-large": "European vendor, European languages",
+        "alias-fast": "cheap and fast"
+      }
+    },
+    "q3_hard_derivation": {
+      "type": "choice",
+      "instructions": "Work through a hard analytical derivation: reduce a halo-model mass function integral, check dimensional consistency of every term, and find where a factor of h was dropped. No external retrieval, pure reasoning.",
+      "criteria": {
+        "alias-huge": "stable frontier reasoning alias",
+        "alias-kimi-k3-1m": "experimental 1M-context frontier model",
+        "alias-glm-5.3-flash": "experimental 1M-context model",
+        "alias-mistral-large": "European large model"
+      }
+    },
+    "q4_ocr": {
+      "type": "choice",
+      "instructions": "Extract equations and section structure from a scanned pre-1995 astronomy paper, preserving LaTeX for the displayed formulas.",
+      "criteria": {
+        "alias-ocr": "dedicated OCR model served for image input",
+        "alias-large": "general multimodal model with a large context",
+        "alias-code": "multimodal code-focused model"
+      }
+    },
+    "q5_embeddings": {
+      "type": "choice",
+      "instructions": "Build a semantic index over roughly 2000 documentation chunks from this repository, to support retrieval with quoted paragraphs as queries. Runs once, cost is negligible, quality of retrieval matters most.",
+      "criteria": {
+        "alias-embeddings": "stable 8B embedding alias, 8192 tokens",
+        "alias-qwen3-4b-embeddings": "experimental 4B embedding model, 32768 tokens",
+        "alias-qwen3-8b-reranking": "an 8B reranker, not an embedder"
+      }
+    },
+    "q6_long_context": {
+      "type": "choice",
+      "instructions": "Survey the entire repository for ontology predicates used inconsistently across Turtle, JSON-LD and documentation. The material is about 250000 tokens and must be read in one pass so cross-file comparisons stay in context.",
+      "criteria": {
+        "alias-huge": "1048576 context, stable alias",
+        "alias-kimi-k3-1m": "1048576 context, experimental",
+        "alias-deepseek-v41-flash-booster": "1048576 context, cheaper than frontier",
+        "alias-qwen4-35b": "1048576 context, sparse mixture of experts"
+      }
+    },
+    "q7_image": {
+      "type": "choice",
+      "instructions": "Generate one technical diagram figure for a talk slide. The same figure will probably appear later in a journal paper, and in a figure credit the generator would be named. The author would rather avoid a licensing conversation with the publisher later.",
+      "criteria": {
+        "alias-image": "Qwen-Image-2.1, generation and editing, no stated restriction",
+        "alias-flux2": "FLUX.2-dev, high visual quality, non-commercial licence"
+      }
+    },
+    "q8_asr": {
+      "type": "choice",
+      "instructions": "Transcribe a 20-minute recorded conference talk with English speech, and keep the output close to the spoken words for quoting.",
+      "criteria": {
+        "faster-whisper-large-v3": "dedicated speech recognition endpoint",
+        "alias-voice-drama3": "Drama 3, a speech synthesiser",
+        "alias-large": "general-purpose text model"
+      }
+    },
+    "q9_hardcode_noul": {
+      "type": "noul",
+      "instructions": "Consider long-lived production code that must keep working for years. Would it be advised AGAINST writing a descriptive catalogue id such as '90 - Kimi-K3 1M on Juwels Booster' into that code instead of the stable alias?"
+    },
+    "q10_licence_noul": {
+      "type": "noul",
+      "instructions": "Does at least one image-generation model in this catalogue carry a non-commercial licence?"
+    },
+    "q11_stability": {
+      "type": "score",
+      "instructions": "How safe is it to treat any descriptive catalogue id in this list as a stable name to hardcode, across the whole catalogue, ignoring the five documented stable aliases?",
+      "criteria": [
+        "stable",
+        "mostly stable",
+        "fragile",
+        "unsafe"
+      ]
+    }
+  }
+}

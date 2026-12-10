@@ -1,0 +1,1585 @@
+{
+  "$comment": "Reusable Blablador routing catalogue. Compressed and complete, derived from the AI@JSC 'Available models' guide and the model-shims guide, reconciled against a live GET /v1/models on 2026-12-10. Each model carries an ordered tags list; tags[0] is its capability. route_groups coarsen those tags into the ten groups Clef chooses between. Intended use: render it into a compact state string and send it to alias-clef on /v1/systemone together with a routing question. See blablador/clef-router.md.",
+  "schema_version": 1,
+  "snapshot_date": "2026-12-10",
+  "source": {
+    "models_guide": "https://sdlaml.pages.jsc.fz-juelich.de/ai/guides/blablador_models",
+    "models_guide_alias_url": "https://ai-jsc.pages.jsc.fz-juelich.de/blablador/guides/models/",
+    "shims_guide": "https://sdlaml.pages.jsc.fz-juelich.de/ai/guides/blablador_model_shims",
+    "api": "https://api.blablador.fz-juelich.de/v1",
+    "live_check": "GET /v1/models -> HTTP 200, 78 entries"
+  },
+  "warnings": [
+    "The guide is documentation; /v1/models is the source of truth. Re-check before relying on context ceilings or availability.",
+    "Send an alias, not a descriptive name: rate limits are looked up on the exact string, and every descriptive name falls into the slow 'default' bucket.",
+    "Only alias-fast, alias-large, alias-huge, alias-code and alias-embeddings are stable. Everything else may move or vanish without notice.",
+    "Check the licence field before publishing generated images, and the gated flag before depending on a model."
+  ],
+  "stability_scale": {
+    "stable": "documented alias whose target can be swapped without breaking your code",
+    "experimental": "alias exists but points at a model being evaluated, fine-tuned or staged; expect churn",
+    "descriptive": "no alias; the only way to reach the model, and it sits in the slow rate-limit bucket"
+  },
+  "endpoints": {
+    "chat": "/v1/chat/completions",
+    "embeddings": "/v1/embeddings",
+    "rerank": "/v1/rerank (or /v1/score for raw logits)",
+    "images": "/v1/images/generations and /v1/images/edits",
+    "video": "/v1/videos/sync (multipart)",
+    "audio": "/v1/audio/transcriptions (ASR, multipart) or /v1/audio/speech (TTS, JSON)",
+    "geometry": "/v1/chat/completions with base64 image parts and a command as text",
+    "anonymize": "/v1/anonymizer",
+    "decision": "/v1/systemone",
+    "molecular": "/v1/responses"
+  },
+  "routing_defaults": [
+    {
+      "need": "a sensible default and no decisions",
+      "use": [
+        "alias-fast",
+        "alias-code"
+      ]
+    },
+    {
+      "need": "throughput, cheap, tool calling",
+      "use": [
+        "alias-fast"
+      ]
+    },
+    {
+      "need": "coding and agentic work",
+      "use": [
+        "alias-code"
+      ]
+    },
+    {
+      "need": "the same, with a huge context",
+      "use": [
+        "90 - Qwen 3.8-Flash-Next-125B-AWQ-W4A16 on Juwels Booster - An excellent model from September 2026"
+      ]
+    },
+    {
+      "need": "the strongest answer and you can wait",
+      "use": [
+        "alias-huge",
+        "alias-kimi-k3-1m"
+      ]
+    },
+    {
+      "need": "German or English text, EU weights",
+      "use": [
+        "alias-aleph-kolibri-1"
+      ]
+    },
+    {
+      "need": "chemistry, materials, life sciences",
+      "use": [
+        "alias-science"
+      ]
+    },
+    {
+      "need": "medical text and images",
+      "use": [
+        "alias-medgemma"
+      ]
+    },
+    {
+      "need": "Earth observation and Earth science",
+      "use": [
+        "alias-eve"
+      ]
+    },
+    {
+      "need": "scanned pages, PDFs, handwriting",
+      "use": [
+        "alias-ocr"
+      ]
+    },
+    {
+      "need": "images",
+      "use": [
+        "alias-image",
+        "alias-flux2"
+      ]
+    },
+    {
+      "need": "a 3D map of a room from photos",
+      "use": [
+        "alias-visual-geometry"
+      ]
+    },
+    {
+      "need": "video with audio",
+      "use": [
+        "alias-video"
+      ]
+    },
+    {
+      "need": "speech to text",
+      "use": [
+        "faster-whisper-large-v3"
+      ]
+    },
+    {
+      "need": "text to speech, voice cloning",
+      "use": [
+        "alias-voice-drama3"
+      ]
+    },
+    {
+      "need": "retrieval vectors",
+      "use": [
+        "alias-embeddings"
+      ]
+    },
+    {
+      "need": "reranking search results",
+      "use": [
+        "alias-qwen3-4b-reranker"
+      ]
+    },
+    {
+      "need": "fewer thinking tokens, same accuracy",
+      "use": [
+        "alias-qwen38-quick"
+      ]
+    },
+    {
+      "need": "European, fully open weights",
+      "use": [
+        "alias-mistral-large",
+        "alias-apertus",
+        "alias-aleph-kolibri-1",
+        "trustllm-v2-8b-sft"
+      ]
+    },
+    {
+      "need": "one decision among a known set of options",
+      "use": [
+        "alias-clef"
+      ]
+    },
+    {
+      "need": "anonymise text before sharing it",
+      "use": [
+        "alias-anonymizer"
+      ]
+    }
+  ],
+  "clef": {
+    "endpoint": "POST /v1/systemone",
+    "contract": {
+      "model": "alias-clef",
+      "state": "<context string, <= 16384 tokens>",
+      "questions": {
+        "<qid>": {
+          "type": "choice|score|noul",
+          "instructions": "...",
+          "criteria": "..."
+        }
+      }
+    },
+    "field_rules": [
+      "The text field is 'instructions'. Sending 'question' returns HTTP 400.",
+      "type choice: criteria is an object mapping option key -> description. Answer: {choice, confidence, probabilities}.",
+      "type score: criteria is an ordered list of level names. Answer: {score, legend, probabilities, confidence}.",
+      "type noul: no criteria. The 'noul' field is the probability of yes.",
+      "Up to 32 questions per request. Read answers by qid.",
+      "diagnostics[qid].argmax_is_label should be true and label_mass close to 1; otherwise the model's mass landed on stray text, not on your options, and the answer is unreliable."
+    ],
+    "state_template": "Available models, each line 'ID | kind | context | use for | skip if':\n{render(models)}\n\nTask: {task}\nConstraints: {constraints}\nAnswer with the best allowed option for each question. Judge routing, not quality of a specific answer.",
+    "question_templates": {
+      "pick_model": {
+        "type": "choice",
+        "instructions": "For the task above, which model should handle it?",
+        "criteria": {
+          "<alias>": "<one-line description from use_for>"
+        }
+      },
+      "context_fits": {
+        "type": "noul",
+        "instructions": "Does the chosen model's context ceiling cover the stated input size without truncation?"
+      },
+      "licence_clear": {
+        "type": "noul",
+        "instructions": "Is the chosen model's licence compatible with the intended use of its output?"
+      },
+      "stability": {
+        "type": "score",
+        "instructions": "How safe is it to hardcode the chosen id in long-lived code?",
+        "criteria": [
+          "stable",
+          "mostly stable",
+          "fragile",
+          "unsafe"
+        ]
+      }
+    }
+  },
+  "models": [
+    {
+      "name": "Kimi-K3.1-Pro",
+      "ids": [
+        "90 - Kimi-K3 1M on Juwels Booster",
+        "alias-kimi-k3-1m",
+        "alias-kimi-k31-pro"
+      ],
+      "tags": [
+        "frontier",
+        "long-context",
+        "agentic",
+        "multimodal",
+        "3d-creation"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 1048576,
+      "weights": "moonshotai/Kimi-K3.1-Pro",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "the hardest reasoning",
+        "long agentic runs over a whole repository",
+        "3D creation",
+        "anything where answer quality beats wall-clock time"
+      ],
+      "skip_if": [
+        "interactive loops: a 2.8T-parameter model on a shared GPU pool is usually the slowest thing on the service"
+      ],
+      "notes": "Moonshot's most capable 3T-class open-weight natively multimodal agentic model. The strongest model on the service."
+    },
+    {
+      "name": "MiMo-V2.6-Pro-RL",
+      "ids": [
+        "80 - MiMo-V2.6-Pro-RL on Juwels Booster",
+        "alias-huge",
+        "alias-mimo-v2.6-pro"
+      ],
+      "tags": [
+        "frontier",
+        "reasoning",
+        "long-context",
+        "quality-first"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 1048576,
+      "weights": "XiaomiMiMo/MiMo-V2.6-Pro-RL",
+      "stability": "stable",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "a single hard question you are willing to wait for",
+        "proofs",
+        "architecture decisions",
+        "synthesis over a large corpus"
+      ],
+      "skip_if": [
+        "many calls in a row: use alias-mimo-v2.6-flash or alias-large instead"
+      ],
+      "notes": "~1T-parameter flagship tuned with RL toward self-improvement. This is the biggest-quality-at-any-cost slot."
+    },
+    {
+      "name": "MiMo-V2.6-Flash-RL",
+      "ids": [
+        "80 - MiMo-V2.6-Flash-RL on Juwels Booster",
+        "alias-mimo-v2.6-flash"
+      ],
+      "tags": [
+        "frontier",
+        "long-context",
+        "reasoning",
+        "balanced"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 1048576,
+      "weights": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "near-Pro answers with 1M context when alias-huge is queued",
+        "when the Pro model is simply overkill for the question"
+      ],
+      "skip_if": [],
+      "notes": "~310B efficiency-balanced checkpoint of the MiMo-V2.6 series. API currently reports a 524,288 ceiling, the guide states 1,048,576: trust the API."
+    },
+    {
+      "name": "DeepSeek-V4.1-Flash-1017",
+      "ids": [
+        "15 - DeepSeek-V4.1-Flash on JUWELS Booster",
+        "alias-deepseek-v41-flash-booster"
+      ],
+      "tags": [
+        "coding",
+        "agentic",
+        "long-context",
+        "cheap-long-context",
+        "mit"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 1048576,
+      "weights": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "stability": "experimental",
+      "licence": "MIT",
+      "gated": false,
+      "use_for": [
+        "agentic coding and reasoning at 1M context without frontier-model latency",
+        "the cheapest way to get a 1M window",
+        "big-context work as a pragmatic default"
+      ],
+      "skip_if": [],
+      "notes": "Faster and cheaper at the same capability as the previous point release, with shorter output length."
+    },
+    {
+      "name": "GLM-5.3-Flash (AWQ W4A16)",
+      "ids": [
+        "90 - Glm-5.3-Flash on Juwels Booster",
+        "alias-glm-5.3-flash"
+      ],
+      "tags": [
+        "coding",
+        "agentic",
+        "multimodal",
+        "cheap",
+        "high-volume"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 1048576,
+      "weights": "wtdcode/GLM-5.3-Flash-AWQ-W4A16 (base: zai-org/GLM-5.3-Flash)",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "high-volume multimodal work",
+        "coding and agentic tasks where cost per token matters",
+        "the best quality-per-euro slot on the service"
+      ],
+      "skip_if": [],
+      "notes": "320B total, 18B active per token; close to Claude Opus 4.8 on coding and agentic work."
+    },
+    {
+      "name": "Muse-Spark-Open-816B-A42B",
+      "ids": [
+        "Muse-Spark-Open-816B-A42B - Built with Muse Spark Open",
+        "alias-muse-spark"
+      ],
+      "tags": [
+        "long-context",
+        "multimodal",
+        "reasoning",
+        "moe-speed"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 1048576,
+      "weights": "meta-models/Muse-Spark-Open-816B-A42B",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": true,
+      "use_for": [
+        "long-context multimodal reasoning at MoE speed",
+        "the middle ground between alias-large and alias-huge when the latter is queued"
+      ],
+      "skip_if": [],
+      "notes": "816B MoE activating ~42B per token. Weights are gated on Hugging Face."
+    },
+    {
+      "name": "Mistral 4 Large",
+      "ids": [
+        "10 - A good european model - Mistral 4 Large",
+        "alias-mistral-large"
+      ],
+      "tags": [
+        "european",
+        "frontier",
+        "multilingual",
+        "eu-provenance"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 262144,
+      "weights": "mistralai/Mistral-Large-4-1T-A52B",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "the strongest answer with full European provenance",
+        "multilingual work",
+        "anything where EU training and hosting is part of the requirement"
+      ],
+      "skip_if": [],
+      "notes": "1T-parameter multimodal MoE, 49B active, trained on 3,800 Grace Blackwell GPUs in European datacentres."
+    },
+    {
+      "name": "Qwen3.8-Flash-Next (AWQ W4A16, 940k)",
+      "ids": [
+        "90 - Qwen 3.8-Flash-Next-125B-AWQ-W4A16 on Juwels Booster - An excellent model from September 2026"
+      ],
+      "tags": [
+        "long-context",
+        "general",
+        "no-alias"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 940000,
+      "weights": "wtdcode/Qwen3.8-Flash-Next-AWQ-W4A16 (base: Qwen/Qwen3.8-Flash-Next)",
+      "stability": "descriptive",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "whole-repository, whole-book and long-transcript work where 262k is not enough"
+      ],
+      "skip_if": [
+        "shorter prompts, where the NVFP4 build (alias-large) has lower latency"
+      ],
+      "notes": "The only 940k option. No alias exists, so this descriptive id is the only way to reach it, and it sits in the slow rate-limit bucket."
+    },
+    {
+      "name": "Qwen3.8-Flash-Next (NVFP4)",
+      "ids": [
+        "02 - Qwen3.8-Flash-Next-NVFP4, general purpose large model",
+        "alias-large",
+        "alias-qwen3.8-flash-next"
+      ],
+      "tags": [
+        "general",
+        "default-choice",
+        "balanced"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 262144,
+      "weights": "nvidia/Qwen3.8-Flash-Next-NVFP4 (base: Qwen/Qwen3.8-Flash-Next)",
+      "stability": "stable",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "best accuracy/speed balance",
+        "the default general-purpose choice",
+        "lower latency on shorter prompts than the 940k build"
+      ],
+      "skip_if": [],
+      "notes": "Gated DeltaNet plus Qwen Sparse Attention."
+    },
+    {
+      "name": "Qwen3.8-27B-FP8",
+      "ids": [
+        "07 - Qwen3.8-27B-FP8 - Multimodal model from Aug 2026",
+        "alias-code",
+        "alias-qwen38-27b"
+      ],
+      "tags": [
+        "coding",
+        "agentic",
+        "vision",
+        "general",
+        "small-model"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 262144,
+      "weights": "Qwen/Qwen3.8-27B-FP8 (base: Qwen/Qwen3.8-27B)",
+      "stability": "stable",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "day-to-day coding",
+        "tool calling",
+        "agents",
+        "any prompt that carries an image or a video",
+        "the best all-round small model here: try it before reaching for a 1M-context giant"
+      ],
+      "skip_if": [],
+      "notes": "Dense native vision-language model with flexible thinking control and strong autonomous planning."
+    },
+    {
+      "name": "Qwen3.8-27B",
+      "ids": [
+        "90 - Qwen 3.8-27B on Juwels Booster"
+      ],
+      "tags": [
+        "general",
+        "coding",
+        "unquantised"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 262144,
+      "weights": "Qwen/Qwen3.8-27B",
+      "stability": "descriptive",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "the unquantised 27B when reproducibility matters more than throughput"
+      ],
+      "skip_if": [
+        "when latency matters: use alias-code (the FP8 build) or alias-qwen38-quick"
+      ],
+      "notes": "The guide also lists 'alias-qwen3.8-27b' for this model, but /v1/models does not return that id: use alias-qwen38-27b or alias-code."
+    },
+    {
+      "name": "GPT-OSS-120B",
+      "ids": [
+        "01 - GPT-OSS-120b - an open model released by OpenAI in August 2025",
+        "alias-fast"
+      ],
+      "tags": [
+        "general",
+        "throughput",
+        "classification",
+        "extraction",
+        "tool-calling"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 131072,
+      "weights": "openai/gpt-oss-120b",
+      "stability": "stable",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "high-throughput chat",
+        "classification",
+        "extraction",
+        "summarisation",
+        "tool calling at scale",
+        "a sensible default when you have no opinion"
+      ],
+      "skip_if": [
+        "hard multi-step reasoning"
+      ],
+      "notes": "120B sparse MoE (MXFP4) activating about 5.1B parameters."
+    },
+    {
+      "name": "Kolibri-1",
+      "ids": [
+        "00 - Aleph Kolibri",
+        "alias-aleph-kolibri-1"
+      ],
+      "tags": [
+        "european",
+        "german",
+        "reasoning",
+        "multilingual"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 262144,
+      "weights": "Aleph-Alpha/Kolibri-1",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "German-language work: the strongest option on the service",
+        "German/English mixed corpora at a European provider",
+        "German or English text with EU weights"
+      ],
+      "skip_if": [],
+      "notes": "78B MoE reasoning model with an explicit reasoning mode, tool calling and long-context optimisation. The descriptive id '00 - Aleph Kolibri' was not returned by /v1/models on 10 Dec 2026; the alias is."
+    },
+    {
+      "name": "Hydrogen 1.0 (NVFP4)",
+      "ids": [
+        "10 - Hydrogen 1.0 - a scientific model for chemistry, materials science, and life sciences",
+        "alias-science"
+      ],
+      "tags": [
+        "science",
+        "chemistry",
+        "materials",
+        "life-sciences",
+        "domain-expert"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 262144,
+      "weights": "deep-principle/Hydrogen-1.0-NVFP4 (base: deep-principle/Hydrogen-1.0)",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": true,
+      "use_for": [
+        "chemistry, materials science and life-science questions",
+        "molecular and materials reasoning",
+        "scientific text and data"
+      ],
+      "skip_if": [
+        "general chat: for prose and code use alias-fast or alias-code"
+      ],
+      "notes": "753B parameters in the base release; weights gated on Hugging Face."
+    },
+    {
+      "name": "Apertus-v1.5-70B",
+      "ids": [
+        "30 - Swiss AI: Apertus-v1.5-70B",
+        "alias-apertus",
+        "alias-apertus-70b"
+      ],
+      "tags": [
+        "european",
+        "multilingual",
+        "open-everything",
+        "reproducible"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 262144,
+      "weights": "swiss-ai/Apertus-v1.5-70B",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": true,
+      "use_for": [
+        "projects that must be reproducible and European end to end",
+        "long-form multilingual text",
+        "fully open weights, open data, documented alignment"
+      ],
+      "skip_if": [
+        "heavy coding: it is not the strongest coder here, pair it with alias-code"
+      ],
+      "notes": "72B multilingual model from the Swiss National AI Institute."
+    },
+    {
+      "name": "Swift 1.5 Qwen3.8-27B",
+      "ids": [
+        "Swift-Qwen3.8-27b",
+        "alias-qwen38-quick"
+      ],
+      "tags": [
+        "coding",
+        "fast",
+        "low-thinking-budget",
+        "fallback"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 262144,
+      "weights": "ukisai/Swift-1.5-Qwen3.8-27b (base: Qwen/Qwen3.8-27B)",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "the same jobs as alias-code when you want fast answers and a small thinking budget",
+        "fallback when Qwen3.8-27B is saturated",
+        "fewer thinking tokens at the same accuracy"
+      ],
+      "skip_if": [],
+      "notes": "58.5% fewer thinking tokens, roughly 1.95x speed-up."
+    },
+    {
+      "name": "HyperArete 27B (W4A16)",
+      "ids": [
+        "alias-arete",
+        "alias-hyper-arete"
+      ],
+      "tags": [
+        "reasoning",
+        "throughput",
+        "reproducible",
+        "calibrated-quantization"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 150000,
+      "weights": "surak/HyperArete-27B-W4A16 (base: NousResearch/Arete-27B)",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "Arete's calibrated reasoning at W4A16 throughput",
+        "reproducing numbers locally: the weights are public"
+      ],
+      "skip_if": [],
+      "notes": "Calibrated W4A16 quantization served with the HyperQwen optimisation set."
+    },
+    {
+      "name": "HyperQwen 27B (W4A16)",
+      "ids": [
+        "alias-hyperqwen",
+        "alias-hyperqwen-27b"
+      ],
+      "tags": [
+        "coding",
+        "throughput",
+        "small-model"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 150000,
+      "weights": "dbirks/Qwen3.8-27B-W4A16-AutoRound (base: Qwen/Qwen3.8-27B)",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "maximum tokens per second on a 27B"
+      ],
+      "skip_if": [
+        "when you need quality rather than speed: use alias-code"
+      ],
+      "notes": "W4A16 AutoRound quantization with speculative decoding and fp8 KV cache."
+    },
+    {
+      "name": "EVE-Instruct",
+      "ids": [
+        "20 - EVE-Instruct - Expert Earth Observation and Earth Science (ES) domains",
+        "70 - EVE-Instruct - Expert Earth Observation and Earth Science (ES) domains",
+        "alias-eve"
+      ],
+      "tags": [
+        "earth-observation",
+        "geoscience",
+        "remote-sensing",
+        "domain-expert"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 131072,
+      "weights": "eve-esa/EVE-Instruct",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "remote sensing and geoscience",
+        "interpreting Earth-observation imagery",
+        "sensor and metadata reasoning",
+        "drafting EO analysis"
+      ],
+      "skip_if": [
+        "general coding or prose: use the general-purpose models"
+      ],
+      "notes": "ESA's Earth-Intelligence model, Mistral-Small-3.2-24B fine-tuned for EO/ES. Two endpoints serve the same weights."
+    },
+    {
+      "name": "MedGemma 27B IT",
+      "ids": [
+        "20 - MedGemma 2 26B-A4B - Medical text and image reasoning model with tool calling, for healthcare AI applications",
+        "alias-medgemma"
+      ],
+      "tags": [
+        "medical",
+        "vision",
+        "domain-expert",
+        "restricted-terms"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 131072,
+      "weights": "google/medgemma-27b-it",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "medical question answering over text and imaging",
+        "prototypes and research",
+        "medical text and image comprehension"
+      ],
+      "skip_if": [
+        "general chat",
+        "clinical use without checking the Health AI Developer Foundations terms"
+      ],
+      "notes": "The guide's table names MedGemma-27B-IT; /v1/models describes a 2-26B-A4B build."
+    },
+    {
+      "name": "TrustLLM v2 8B SFT",
+      "ids": [
+        "trustllm-v2-8b-sft"
+      ],
+      "tags": [
+        "european",
+        "small-model",
+        "classification",
+        "extraction",
+        "short-context"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 4096,
+      "weights": "TrustLLMeu/trustllm-v2-8b-sft",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": true,
+      "use_for": [
+        "evaluating an EU-built small model",
+        "cheap classification and extraction",
+        "workloads where a 4-8k window is fine"
+      ],
+      "skip_if": [
+        "document-scale input: no long context"
+      ]
+    },
+    {
+      "name": "TrustLLM v2 8B SFT (8k)",
+      "ids": [
+        "trustllm-v2-8b-sft-8k"
+      ],
+      "tags": [
+        "european",
+        "small-model",
+        "classification",
+        "extraction",
+        "short-context"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 8192,
+      "weights": "TrustLLMeu/trustllm-v2-8b-sft-8k",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": true,
+      "use_for": [
+        "the same as the 4k checkpoint with a longer window"
+      ],
+      "skip_if": []
+    },
+    {
+      "name": "TrustLLM v2 8B SFT (mixb2)",
+      "ids": [
+        "trustllm-v2-8b-sft-mixb2-exp"
+      ],
+      "tags": [
+        "european",
+        "small-model",
+        "experimental-mix"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 8192,
+      "weights": "TrustLLMeu/trustllm-v2-8b-sft-mixb2-exp",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": true,
+      "use_for": [
+        "experimental mixture checkpoint for EU small-model evaluation"
+      ],
+      "skip_if": []
+    },
+    {
+      "name": "LightOnOCR-3-4B",
+      "ids": [
+        "alias-ocr"
+      ],
+      "tags": [
+        "ocr",
+        "documents",
+        "handwriting",
+        "scanned-pages"
+      ],
+      "kind": "ocr",
+      "endpoint": "chat",
+      "context": 262144,
+      "weights": "lightonai/LightOnOCR-3-4B",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "scanned pages, PDFs and handwriting",
+        "converting a page image to Markdown"
+      ],
+      "skip_if": [
+        "anything conversational: it is an OCR model, keep the prompt to 'convert this page'"
+      ],
+      "notes": "Largest of LightOn's third-generation end-to-end OCR models, with layout understanding."
+    },
+    {
+      "name": "Qwen3-Embedding-8B",
+      "ids": [
+        "alias-embeddings",
+        "alias-qwen3-8b-embeddings",
+        "gpt-3.5-turbo",
+        "text-davinci-003",
+        "text-embedding-ada-002"
+      ],
+      "tags": [
+        "retrieval",
+        "embeddings",
+        "vector-index"
+      ],
+      "kind": "embedding",
+      "endpoint": "embeddings",
+      "context": 8192,
+      "weights": "Qwen/Qwen3-Embedding-8B",
+      "stability": "stable",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "building and querying a vector index",
+        "retrieval quality matters"
+      ],
+      "skip_if": [
+        "long inputs: only 8192 tokens, use the 4B for 32k"
+      ],
+      "notes": "The three OpenAI names are aliases for this embedder so that frameworks with hardcoded OpenAI names work; they are not chat models."
+    },
+    {
+      "name": "Qwen3-Embedding-4B",
+      "ids": [
+        "alias-qwen3-4b-embeddings"
+      ],
+      "tags": [
+        "retrieval",
+        "embeddings",
+        "vector-index",
+        "long-inputs"
+      ],
+      "kind": "embedding",
+      "endpoint": "embeddings",
+      "context": 32768,
+      "weights": "Qwen/Qwen3-Embedding-4B",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "cheaper embeddings",
+        "longer 32k inputs"
+      ],
+      "skip_if": []
+    },
+    {
+      "name": "Qwen3-Reranker-4B",
+      "ids": [
+        "alias-qwen3-4b-reranker",
+        "alias-qwen3-4b-reranking"
+      ],
+      "tags": [
+        "retrieval",
+        "reranking",
+        "cross-encoder"
+      ],
+      "kind": "reranker",
+      "endpoint": "rerank",
+      "context": 32768,
+      "weights": "Qwen/Qwen3-Reranker-4B",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "the second stage of a retrieve-then-rerank pipeline",
+        "reordering the top 20-100 chunks before generation"
+      ],
+      "skip_if": [
+        "as an embedder: it is a cross-encoder, use it after retrieval"
+      ]
+    },
+    {
+      "name": "Qwen3-Reranker-8B",
+      "ids": [
+        "alias-qwen3-8b-reranking"
+      ],
+      "tags": [
+        "retrieval",
+        "reranking",
+        "cross-encoder",
+        "long-inputs"
+      ],
+      "kind": "reranker",
+      "endpoint": "rerank",
+      "context": 131072,
+      "weights": "Qwen/Qwen3-Reranker-8B",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "reranking where quality matters and chunks are long",
+        "reranking usually buys more answer quality than a bigger generator does"
+      ],
+      "skip_if": [
+        "as an embedder"
+      ]
+    },
+    {
+      "name": "Qwen-Image-2.1",
+      "ids": [
+        "999 - Qwen-Image-2.1 on JUWELS Booster (generation + editing)",
+        "alias-image"
+      ],
+      "tags": [
+        "image-generation",
+        "image-editing",
+        "everyday"
+      ],
+      "kind": "image",
+      "endpoint": "images",
+      "context": null,
+      "weights": "Qwen/Qwen-Image-2.1",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "everyday image generation",
+        "instruction-based editing of an input image",
+        "the default image slot"
+      ],
+      "skip_if": [
+        "maximum prompt adherence and clean lettering: reach for alias-flux2"
+      ],
+      "notes": "Unified text-to-image generation and editing, 7B visual generation component."
+    },
+    {
+      "name": "FLUX.2-dev",
+      "ids": [
+        "999 - FLUX.2-dev - An image generator (Black Forest Labs)",
+        "alias-flux2"
+      ],
+      "tags": [
+        "image-generation",
+        "image-editing",
+        "text-rendering",
+        "prompt-adherence",
+        "non-commercial"
+      ],
+      "kind": "image",
+      "endpoint": "images",
+      "context": null,
+      "weights": "black-forest-labs/FLUX.2-dev",
+      "stability": "experimental",
+      "licence": "non-commercial",
+      "gated": false,
+      "use_for": [
+        "best prompt adherence and text rendering among the image models here",
+        "generation and editing alike, with a reference image plus an instruction"
+      ],
+      "skip_if": [
+        "anything commercial: the weights are under the FLUX [dev] Non-Commercial License"
+      ],
+      "notes": "32B rectified-flow transformer with a Mistral-3 text encoder. ~20 s for a 1024x1024 generation, ~43 s for an edit."
+    },
+    {
+      "name": "MiniMax-H3",
+      "ids": [
+        "alias-video"
+      ],
+      "tags": [
+        "video-generation",
+        "audio",
+        "generator"
+      ],
+      "kind": "video",
+      "endpoint": "video",
+      "context": null,
+      "weights": "MiniMaxAI/MiniMax-H3",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "short clips that need sound",
+        "prompt-to-video, image-to-video, video editing, audio-visual synthesis"
+      ],
+      "skip_if": [
+        "conversation: it is a generator with no chat state"
+      ],
+      "notes": "Omni-modal; prompts up to 7,000 characters."
+    },
+    {
+      "name": "Drama 3 (TTS)",
+      "ids": [
+        "alias-voice-drama3"
+      ],
+      "tags": [
+        "text-to-speech",
+        "voice-cloning",
+        "narration",
+        "generator"
+      ],
+      "kind": "tts",
+      "endpoint": "audio",
+      "context": 262144,
+      "weights": "fishaudio/drama-3",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "narration",
+        "audio drama",
+        "audiobooks",
+        "cloned voices",
+        "multi-character scenes"
+      ],
+      "skip_if": [
+        "plain single-voice TTS: you do not need the 35B"
+      ],
+      "notes": "35B parameters (MoE, 3B active) with a codebook-MTP audio decoder and natural-language control."
+    },
+    {
+      "name": "faster-whisper-large-v3",
+      "ids": [
+        "faster-whisper-large-v3"
+      ],
+      "tags": [
+        "speech-to-text",
+        "transcription",
+        "subtitles"
+      ],
+      "kind": "asr",
+      "endpoint": "audio",
+      "context": null,
+      "weights": "Systran/faster-whisper-large-v3",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "speech to text in many languages",
+        "interviews, meeting recordings, subtitles, long audio"
+      ],
+      "skip_if": [
+        "summarising or true translation beyond what Whisper itself does"
+      ],
+      "notes": "CTranslate2 build of Whisper large-v3. It has no alias: use the name as-is."
+    },
+    {
+      "name": "VGGT-Ω (VGGT-Omega-1B-512)",
+      "ids": [
+        "alias-visual-geometry",
+        "alias-visual-geometry-omega",
+        "vggt-omega-1b"
+      ],
+      "tags": [
+        "3d-geometry",
+        "room-mapping",
+        "photogrammetry",
+        "non-commercial"
+      ],
+      "kind": "geometry",
+      "endpoint": "chat",
+      "context": 32768,
+      "weights": "facebook/VGGT-Omega",
+      "stability": "experimental",
+      "licence": "non-commercial research",
+      "gated": true,
+      "use_for": [
+        "room mapping",
+        "3D models from phone photos",
+        "giving an agent a sense of a place"
+      ],
+      "skip_if": [
+        "chat: the text is a command (step, finish, download, status, queue) and the reply is JSON"
+      ],
+      "notes": "Not a chat model despite the endpoint. Sessions keep state; send camera_height_cm and tilt down to see the floor. All three ids are one deployment; alias-visual-geometry is the one to use in code."
+    },
+    {
+      "name": "ShinrAI PII anonymizer",
+      "ids": [
+        "Anonymizer: M-size ShinrAI PII 1.3",
+        "alias-anonymizer"
+      ],
+      "tags": [
+        "privacy",
+        "anonymisation",
+        "pii"
+      ],
+      "kind": "anonymizer",
+      "endpoint": "anonymize",
+      "context": null,
+      "weights": "innovius/shinrai-pii-m-v1.3",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "scrubbing text before you publish, share or paste it into another service"
+      ],
+      "skip_if": [
+        "treating it as a guarantee of anonymity: review the output before publishing"
+      ],
+      "notes": "307M token-classification model; plain text in and out."
+    },
+    {
+      "name": "DeepSeek-V4.1-Flash at HZDR",
+      "ids": [
+        "deepseek-v4.1-flash-at-hzdr"
+      ],
+      "tags": [
+        "coding",
+        "long-context",
+        "federation",
+        "fallback",
+        "mit"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 1048576,
+      "weights": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "stability": "experimental",
+      "licence": "MIT",
+      "gated": false,
+      "use_for": [
+        "the same jobs as alias-deepseek-v41-flash-booster when the JSC-side deployment is busy"
+      ],
+      "skip_if": [
+        "when the extra hop matters"
+      ],
+      "notes": "Federation passthrough at HZDR, not a third-party API. 1M in / 1M out."
+    },
+    {
+      "name": "Clef (decision model)",
+      "ids": [
+        "alias-clef"
+      ],
+      "tags": [
+        "decision",
+        "routing",
+        "triage",
+        "classification",
+        "gates"
+      ],
+      "kind": "decision",
+      "endpoint": "systemone",
+      "context": 16384,
+      "weights": "Cloudflare/clef",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "choosing one of a small set of allowed options from a messy state",
+        "routing",
+        "triage",
+        "yes/no gates",
+        "labelled classification instead of asking a chat model to guess"
+      ],
+      "skip_if": [
+        "sending it prompts as if it were a chat model"
+      ],
+      "notes": "27B decision model post-trained from Qwen3.8-27B. Reads state + typed questions, returns a probability for every allowed option in one forward pass."
+    },
+    {
+      "name": "ESMFold2",
+      "ids": [
+        "alias-esmfold2"
+      ],
+      "tags": [
+        "molecular",
+        "structural-biology",
+        "protein-structure"
+      ],
+      "kind": "molecular",
+      "endpoint": "responses",
+      "context": null,
+      "weights": "Meta ESM",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "protein structure prediction"
+      ],
+      "skip_if": [],
+      "notes": "Molecular tool, not a chat model. Request shapes are on the model-shims guide; absent from the models-page snapshot because the snapshot predates them."
+    },
+    {
+      "name": "BioEmu2",
+      "ids": [
+        "alias-bioemu2"
+      ],
+      "tags": [
+        "molecular",
+        "structural-biology",
+        "ensembles"
+      ],
+      "kind": "molecular",
+      "endpoint": "responses",
+      "context": null,
+      "weights": "Microsoft BioEmu",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "protein equilibrium ensembles"
+      ],
+      "skip_if": [],
+      "notes": "Molecular tool; see the model-shims guide."
+    },
+    {
+      "name": "RFdiffusion3",
+      "ids": [
+        "alias-rfdiffusion3"
+      ],
+      "tags": [
+        "molecular",
+        "protein-design"
+      ],
+      "kind": "molecular",
+      "endpoint": "responses",
+      "context": null,
+      "weights": "RosettaCommons RFdiffusion",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "protein backbone design"
+      ],
+      "skip_if": [],
+      "notes": "Molecular tool; see the model-shims guide."
+    },
+    {
+      "name": "BindCraft",
+      "ids": [
+        "alias-bindcraft"
+      ],
+      "tags": [
+        "molecular",
+        "binder-design"
+      ],
+      "kind": "molecular",
+      "endpoint": "responses",
+      "context": null,
+      "weights": "BindCraft",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "de novo binder design"
+      ],
+      "skip_if": [],
+      "notes": "Molecular tool; see the model-shims guide."
+    },
+    {
+      "name": "Proteina-Complexa",
+      "ids": [
+        "alias-proteina-complexa"
+      ],
+      "tags": [
+        "molecular",
+        "protein-design",
+        "complexes"
+      ],
+      "kind": "molecular",
+      "endpoint": "responses",
+      "context": null,
+      "weights": "Proteina-Complexa",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "protein complex design"
+      ],
+      "skip_if": [],
+      "notes": "Molecular tool; see the model-shims guide."
+    },
+    {
+      "name": "CellGemma E4B",
+      "ids": [
+        "alias-cellgemma",
+        "CellGemma E4B - single-cell perturbation response (Google DeepMind)"
+      ],
+      "tags": [
+        "biology",
+        "single-cell",
+        "perturbation"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 16384,
+      "weights": "cellgemma-e4b",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "single-cell perturbation response prediction"
+      ],
+      "skip_if": [],
+      "notes": "Not documented on the models page; present in /v1/models on 10 Dec 2026."
+    },
+    {
+      "name": "Qwen4-35B-A3B",
+      "ids": [
+        "07 - Qwen4-35B - Multimodal model from Dec 2026",
+        "90 - Qwen 4-35B-A3B on Juwels Booster",
+        "alias-qwen4-35b"
+      ],
+      "tags": [
+        "general",
+        "long-context",
+        "multimodal",
+        "small-model"
+      ],
+      "kind": "chat",
+      "endpoint": "chat",
+      "context": 1048576,
+      "weights": "Qwen/Qwen4-35B-A3B-FP8",
+      "stability": "experimental",
+      "licence": "open weights",
+      "gated": false,
+      "use_for": [
+        "a 1M-context option from the Qwen4 generation",
+        "sparse MoE with about 3B active parameters, so cheap per token"
+      ],
+      "skip_if": [],
+      "notes": "Newer than the models guide, which does not document it yet: use_for is inferred from the id and the MoE architecture, not from vendor prose. The Booster descriptive id reports 262,144, the alias and the '07 -' id report 1,048,576. Verify before relying on the window."
+    }
+  ],
+  "conflicts_with_live_api": [
+    {
+      "topic": "alias-mimo-v2.6-flash context",
+      "guide": 1048576,
+      "api": 524288,
+      "resolution": "trust the API (524288)"
+    },
+    {
+      "topic": "alias-qwen3.8-27b",
+      "guide": "listed as an alias for Qwen3.8-27B",
+      "api": "not returned; use alias-qwen38-27b or alias-code"
+    },
+    {
+      "topic": "'00 - Aleph Kolibri'",
+      "guide": "listed under Kolibri-1",
+      "api": "not returned"
+    },
+    {
+      "topic": "'90 - Qwen 3.8-27B on Juwels Booster'",
+      "guide": "listed as a descriptive id",
+      "api": "not returned"
+    },
+    {
+      "topic": "'20 - MedGemma - ...'",
+      "guide": "MedGemma 27B IT",
+      "api": "replaced by '20 - MedGemma 2 26B-A4B ...'"
+    },
+    {
+      "topic": "alias-visual-geometry-omega",
+      "guide": "listed as an alias for VGGT-Omega",
+      "api": "not returned; alias-visual-geometry is"
+    },
+    {
+      "topic": "Qwen4-35B",
+      "guide": "absent, the page predates it",
+      "api": "three ids present",
+      "resolution": "added to the catalogue from the API"
+    }
+  ],
+  "live_drift_2026_12_10": {
+    "method": "python3 blablador/clef-router.py --check",
+    "gone_from_api": [
+      "00 - Aleph Kolibri",
+      "20 - MedGemma - ... (see conflicts)",
+      "90 - Qwen 3.8-27B on Juwels Booster",
+      "alias-visual-geometry-omega"
+    ],
+    "not_in_catalogue_at_snapshot": [
+      "07 - Qwen4-35B - Multimodal model from Dec 2026",
+      "20 - MedGemma 2 26B-A4B - ...",
+      "90 - Qwen 4-35B-A3B on Juwels Booster",
+      "alias-qwen4-35b"
+    ],
+    "note": "The four 'not in catalogue' ids were added afterwards; re-running --check should now show only genuine drift."
+  },
+  "tag_vocabulary": {
+    "frontier": "the largest models; answer quality first, latency second",
+    "general": "a sensible default for everyday chat, summarisation and extraction",
+    "coding": "coding, tool calling and agentic work",
+    "long-context": "inputs well beyond 262k, up to a million tokens",
+    "reasoning": "hard single-shot reasoning, proofs and synthesis",
+    "european": "EU-built or EU-hosted weights; provenance is part of the requirement",
+    "german": "German-language work",
+    "science": "chemistry, materials and life sciences",
+    "medical": "medical text and imaging",
+    "earth-observation": "remote sensing and geoscience",
+    "biology": "cellular and single-cell data",
+    "ocr": "scanned pages, PDFs and handwriting",
+    "retrieval": "embeddings and reranking for search and RAG",
+    "image-generation": "image generation and instruction-based editing",
+    "video-generation": "video with audio",
+    "text-to-speech": "narration and voice cloning",
+    "speech-to-text": "transcription",
+    "3d-geometry": "3D and room maps from photos",
+    "privacy": "anonymising text before it leaves your hands",
+    "decision": "choosing one option out of a known set",
+    "molecular": "protein and molecular design tools"
+  },
+  "tag_rules": [
+    "tags[0] is the routing group and comes from a closed vocabulary of 20 primary tags, listed in tag_vocabulary.",
+    "later tags are capabilities the model also has; they are free keywords used only by the --tag filter.",
+    "a tag shared by two models does not mean equal quality; read use_for."
+  ],
+  "route_groups": [
+    {
+      "label": "general",
+      "tags": [
+        "general"
+      ],
+      "meaning": "a sensible default for everyday chat, summarisation, classification and extraction"
+    },
+    {
+      "label": "coding",
+      "tags": [
+        "coding"
+      ],
+      "meaning": "coding, tool calling and agentic work"
+    },
+    {
+      "label": "frontier",
+      "tags": [
+        "frontier"
+      ],
+      "meaning": "the largest models; answer quality first, latency second"
+    },
+    {
+      "label": "reasoning",
+      "tags": [
+        "reasoning"
+      ],
+      "meaning": "hard single-shot reasoning, proofs and synthesis"
+    },
+    {
+      "label": "long-context",
+      "tags": [
+        "long-context"
+      ],
+      "meaning": "inputs well beyond 262k, up to a million tokens"
+    },
+    {
+      "label": "european",
+      "tags": [
+        "european"
+      ],
+      "meaning": "EU-built or EU-hosted weights; provenance, German text or multilingual work is part of the requirement"
+    },
+    {
+      "label": "retrieval",
+      "tags": [
+        "retrieval"
+      ],
+      "meaning": "embeddings and reranking for search and RAG"
+    },
+    {
+      "label": "media",
+      "tags": [
+        "image-generation",
+        "video-generation",
+        "text-to-speech",
+        "speech-to-text"
+      ],
+      "meaning": "produce an image, a video or audio, or transcribe audio"
+    },
+    {
+      "label": "specialists",
+      "tags": [
+        "science",
+        "medical",
+        "earth-observation",
+        "biology",
+        "ocr",
+        "3d-geometry",
+        "privacy",
+        "decision"
+      ],
+      "meaning": "domain experts and single-purpose tools: science, medicine, Earth observation, cells, OCR, 3D maps, anonymisation, decision gating"
+    },
+    {
+      "label": "molecular",
+      "tags": [
+        "molecular"
+      ],
+      "meaning": "protein and molecular design tools"
+    }
+  ],
+  "route_group_rules": [
+    "route_groups coarsen the primary tags into the choice Clef is actually good at: ten groups, none wider than eight models.",
+    "Every primary tag must appear in exactly one group; the script fails loudly otherwise.",
+    "A group pick is not a model pick: the script always offers the general fallbacks alongside the chosen group, so a wrong group is recoverable."
+  ],
+  "fallback_ids": [
+    "alias-large",
+    "alias-fast"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "blablador/alias-fast",
+  "default_agent": "plan",
+  "plugins": [
+    "opencode-models-discovery@2.4.0"
+  ],
+  "providers": {
+    "blablador": {
+      "name": "BlaBlador AI",
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "settings": {
+        "baseURL": "https://api.helmholtz-blablador.fz-juelich.de/v1",
+        "apiKey": "{env:BLABLADOR_API_KEY}",
+        "timeout": 600000,
+        "headerTimeout": 180000,
+        "chunkTimeout": 120000,
+        "modelsDiscovery": {
+          "enabled": true,
+          "modelInfoFormat": "vllm",
+          "timeoutMs": 15000,
+          "smartModelName": false,
+          "cache": {
+            "enabled": true,
+            "ttlSeconds": 86400
+          },
+          "models": {
+            "excludeBy": [
+              { "field": "id", "match": "embedding" },
+              { "field": "id", "match": "^gpt-3\\.5-turbo$" },
+              { "field": "id", "match": "^text-davinci-003$" },
+              { "field": "id", "match": "whisper" },
+              { "field": "id", "match": "[Aa]nonymizer" },
+              { "field": "id", "match": "^alias-image$" },
+              { "field": "id", "match": "Qwen-Image" },
+              { "field": "id", "match": "^alias-eve$" },
+              { "field": "id", "match": "EVE-Instruct" },
+              { "field": "id", "match": "[Aa]pertus" }
+            ]
+          }
+        }
+      },
+      "models": {
+        "alias-fast": {
+          "name": "BlaBlador Fast",
+          "limit": { "context": 131072, "output": 32000 },
+          "settings": { "reasoningEffort": "low" }
+        },
+        "qwen38-27b-think-low": {
+          "modelID": "alias-qwen38-27b",
+          "name": "Qwen3.8-27B (think low)",
+          "limit": { "context": 262144, "output": 32000 },
+          "settings": { "reasoningEffort": "low" }
+        },
+        "qwen38-27b-think-medium": {
+          "modelID": "alias-qwen38-27b",
+          "name": "Qwen3.8-27B (think medium)",
+          "limit": { "context": 262144, "output": 32000 },
+          "settings": { "reasoningEffort": "medium" }
+        }
+      }
+    }
+  }
+}

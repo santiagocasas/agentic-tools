@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# opencodesmolmachinettk - attach this laptop's OpenCode to a SECOND smolvm
+# machine, typically on a different host than the VPS (for example a
+# university cluster where your files live under /scratch rather than $HOME).
+#
+# Same subcommands as opencodesmolmachinevps: attach (default), status, start,
+# stop-tunnel, -- <args>. It uses its own local port and passes everything
+# through to opencodesmolmachinevps, so both tunnels can run side by side.
+#
+# You must set VPS yourself; MACHINE and PASS_FILE default to placeholders that
+# you will almost certainly want to override, e.g.
+#
+#   VPS=user@cluster MACHINE=opencode-mymachine PASS_FILE=/scratch/$USER/.config/opencode-smolmachine/opencode-password opencodesmolmachinettk
+
+export VPS="${VPS:?set VPS=user@host}"
+export MACHINE="${MACHINE:-opencode-blablador-v245}"
+export PORT="${PORT:-14096}"
+export PASS_FILE="${PASS_FILE:-.config/opencode-smolmachine/opencode-password}"
+
+exec "$(dirname "$(readlink -f "$0")")/opencodesmolmachinevps" "$@"

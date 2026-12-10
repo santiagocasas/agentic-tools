@@ -1,0 +1,16 @@
+[Unit]
+Description=CLIProxyAPI Service
+After=network.target
+
+[Service]
+Type=simple
+# `%h` expands to the home directory of the user running this user unit.
+# Adjust if you install CLIProxyAPI somewhere else.
+WorkingDirectory=%h/cliproxyapi
+ExecStart=%h/cliproxyapi/cli-proxy-api
+Restart=always
+RestartSec=10
+Environment=HOME=%h
+
+[Install]
+WantedBy=default.target
