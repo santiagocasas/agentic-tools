@@ -31,6 +31,10 @@
 #   PASS_FILE=.config/opencode-smolmachine/opencode-password
 #                                    on the remote; relative to $HOME or absolute
 #
+# Back up that directory in your own private dotfiles repo (not this one) and
+# restore it with: cp -a <dotfiles>/config/opencode-smolmachine ~/.config/
+# The author keeps it in a private dotfiles repo at config/opencode-smolmachine/.
+#
 # SMOLH0_DIR overrides the config directory. Attaching uses
 # opencodesmolmachinevps, which sits next to this script.
 

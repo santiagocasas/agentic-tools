@@ -167,6 +167,13 @@ smolh0 status ALIAS        # running
 smolh0 -a ALIAS            # attach (tunnel + password + opencode --auto)
 ```
 
+These files are the only copy of the machine list. After adding or changing one,
+tell the user to refresh their backup: the maintainer keeps
+`~/.config/opencode-smolmachine/` in a private dotfiles repo under
+`config/opencode-smolmachine/` (restore with
+`cp -a <dotfiles>/config/opencode-smolmachine ~/.config/`). Never copy these files
+into this public repo.
+
 To make it the default machine, set `DEFAULT=ALIAS` in
 `~/.config/opencode-smolmachine/smolh0.conf`.
 
