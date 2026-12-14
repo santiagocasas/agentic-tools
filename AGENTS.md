@@ -15,6 +15,7 @@
 - `agents/` holds custom OpenCode agents installed to `~/.config/opencode/agents/`. `remote.md` depends on `bin/opencode-ssh` and an exported `OPENCODE_SSH_HOST`; without those it is inert, not broken.
 - `smolmachine/` is the Docker build context. The `config/opencode/smolmachine` path in its README/OVERVIEW is stale; build from the repo root with `docker build -t local/opencode-blablador:2.4.5 smolmachine`.
 - `bin/` has `opencode-ssh` (shared SSH control master at `~/.ssh/cm-<host>`) and the two tunnel/attach helpers.
+- `bin/smolh0` is the multi-machine front end (status/list/attach/start/stop/restart/shell). It reads one `machines/NAME.env` per machine from `~/.config/opencode-smolmachine/` (personal, never in this repo) and delegates attach to `opencodesmolmachinevps`. `smolh0 --help` prints the header comment, so keep that comment current.
 
 ## Safety / publishing
 
@@ -25,6 +26,7 @@
 
 ## Smolmachine gotchas
 
+- To create another machine (same or new host) and register it in `smolh0`, follow `smolmachine/ADD-MACHINE.md`; it also lists what an agent must not print or do without asking.
 - `smolmachine/deploy-on-vps.sh` verifies a hard-coded `EXPECTED_SHA`. After repacking, update it or deploys fail.
 - The version/name `v2.4.5` / `opencode-blablador-v245` is duplicated across `smolmachine/README.md`, `deploy-on-vps.sh`, `push-to-vps.sh`, and `bin/opencodesmolmachine*`; bump all together.
 - The Dockerfile pins the base image by digest and smolmachine pins model discovery to `2.4.0`; update either only deliberately.

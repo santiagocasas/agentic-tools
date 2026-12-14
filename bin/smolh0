@@ -1,0 +1,188 @@
+#!/usr/bin/env bash
+# smolh0 - status, start/stop and attach for your remote OpenCode smolmachines.
+#
+# Usage:
+#   smolh0                        status of every configured machine
+#   smolh0 status [NAME]          status of one machine (or all)
+#   smolh0 -ls | list             list configured machines (no network needed)
+#   smolh0 -a | attach [NAME] [-- OPENCODE_ARGS...]
+#                                 open the SSH tunnel if needed, then attach
+#   smolh0 start [NAME]           start the machine (keeps its disk and sessions)
+#   smolh0 stop [NAME]            stop the machine
+#   smolh0 restart [NAME]         force-stop, then start
+#   smolh0 shell [NAME]           open a shell inside the guest
+#   smolh0 stop-tunnel [NAME]     close the local SSH tunnel
+#   smolh0 info [NAME]            show the effective configuration
+#   smolh0 -h | --help | help     show this text
+#
+# NAME is the file name (without .env) of a machine file. When omitted it is
+# DEFAULT from smolh0.conf, or the first machine if DEFAULT is not set.
+#
+# Configuration lives outside the repo (hostnames and paths are personal):
+#
+#   ~/.config/opencode-smolmachine/machines/NAME.env   one file per machine
+#   ~/.config/opencode-smolmachine/smolh0.conf         DEFAULT=NAME
+#
+# A machine file is plain shell assignments, for example:
+#
+#   VPS=user@host.example.org        ssh target (a ~/.ssh/config alias works)
+#   MACHINE=opencode-blablador-v245  smolvm machine name on that host
+#   PORT=4096                        local and remote port of opencode serve
+#   PASS_FILE=.config/opencode-smolmachine/opencode-password
+#                                    on the remote; relative to $HOME or absolute
+#
+# SMOLH0_DIR overrides the config directory. Attaching uses
+# opencodesmolmachinevps, which sits next to this script.
+
+set -euo pipefail
+
+CONF_DIR="${SMOLH0_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode-smolmachine}"
+MACHINES_DIR="$CONF_DIR/machines"
+# A non-interactive ssh command does not load the profile that adds ~/.local/bin.
+SMOLVM='~/.local/bin/smolvm'
+HERE="$(dirname "$(readlink -f "$0")")"
+SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=8)
+ROW='%-10s %-26s %-36s %-6s %s\n'
+
+die() { printf 'smolh0: %s\n' "$*" >&2; exit 1; }
+
+usage() {
+    awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
+}
+
+machine_names() {
+    local f
+    for f in "$MACHINES_DIR"/*.env; do
+        [[ -e "$f" ]] || continue
+        basename "$f" .env
+    done
+}
+
+default_name() {
+    local DEFAULT=""
+    if [[ -f "$CONF_DIR/smolh0.conf" ]]; then . "$CONF_DIR/smolh0.conf"; fi
+    if [[ -z "$DEFAULT" ]]; then DEFAULT="$(machine_names | head -n 1)"; fi
+    printf '%s' "$DEFAULT"
+}
+
+# Sets NAME, VPS, MACHINE, PORT and PASS_FILE.
+load_machine() {
+    local file
+    NAME="$1"
+    [[ "$NAME" =~ ^[A-Za-z0-9_-]+$ ]] || die "invalid machine name: $NAME"
+    file="$MACHINES_DIR/$NAME.env"
+    [[ -f "$file" ]] || die "unknown machine '$NAME' (configured: $(machine_names | tr '\n' ' '))"
+    VPS="" MACHINE="" PORT="" PASS_FILE=""
+    . "$file"
+    [[ -n "$VPS" && -n "$MACHINE" && -n "$PORT" ]] || die "$file must set VPS, MACHINE and PORT"
+    PASS_FILE="${PASS_FILE:-.config/opencode-smolmachine/opencode-password}"
+}
+
+pick() {
+    local n="${1:-}"
+    [[ -n "$n" ]] || n="$(default_name)"
+    [[ -n "$n" ]] || die "no machines configured in $MACHINES_DIR (see: smolh0 --help)"
+    load_machine "$n"
+}
+
+remote_state() {
+    local out rc=0
+    out="$(ssh "${SSH_OPTS[@]}" "$VPS" "$SMOLVM machine status --name $MACHINE" 2>&1)" || rc=$?
+    if [[ $rc -eq 255 ]]; then echo unreachable
+    elif [[ "$out" == *"not found"* ]]; then echo missing
+    elif [[ "$out" == *stopped* ]]; then echo stopped
+    elif [[ "$out" == *running* ]]; then echo running
+    else echo unknown
+    fi
+}
+
+tunnel_up() {
+    (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null
+}
+
+cmd_list() {
+    local n def
+    def="$(default_name)"
+    [[ -n "$def" ]] || die "no machines configured in $MACHINES_DIR (see: smolh0 --help)"
+    printf "$ROW" ALIAS MACHINE HOST PORT PASS_FILE
+    for n in $(machine_names); do
+        load_machine "$n"
+        if [[ "$n" == "$def" ]]; then n="$n*"; fi
+        printf "$ROW" "$n" "$MACHINE" "$VPS" "$PORT" "$PASS_FILE"
+    done
+    printf '\n* default\n'
+}
+
+cmd_status() {
+    local names=() n tmp
+    if [[ -n "${1:-}" ]]; then names=("$1"); else mapfile -t names < <(machine_names); fi
+    [[ ${#names[@]} -gt 0 ]] || die "no machines configured in $MACHINES_DIR (see: smolh0 --help)"
+    tmp="$(mktemp -d)"
+    for n in "${names[@]}"; do
+        load_machine "$n"
+        ( remote_state > "$tmp/$n" ) &
+    done
+    wait
+    printf "$ROW" ALIAS MACHINE HOST PORT STATE
+    for n in "${names[@]}"; do
+        load_machine "$n"
+        printf "$ROW" "$n" "$MACHINE" "$VPS" "$PORT" "$(cat "$tmp/$n" 2>/dev/null || echo error)"
+    done
+    rm -rf "$tmp"
+}
+
+cmd_attach() {
+    local name="" state
+    if [[ $# -gt 0 && "$1" != -- ]]; then name="$1"; shift; fi
+    if [[ "${1:-}" == -- ]]; then shift; fi
+    pick "$name"
+    state="$(remote_state)"
+    case "$state" in
+        stopped|missing) die "$NAME is $state; run: smolh0 start $NAME" ;;
+    esac
+    export VPS MACHINE PORT PASS_FILE
+    exec "$HERE/opencodesmolmachinevps" attach -- "$@"
+}
+
+cmd_info() {
+    pick "${1:-}"
+    printf 'alias      %s\nhost       %s\nmachine    %s\nport       %s\npass file  %s (on the remote)\ntunnel     ' \
+        "$NAME" "$VPS" "$MACHINE" "$PORT" "$PASS_FILE"
+    if tunnel_up; then echo "up (localhost:$PORT)"; else echo down; fi
+}
+
+cmd="${1:-status}"
+if [[ $# -gt 0 ]]; then shift; fi
+
+case "$cmd" in
+    -h|--help|help)
+        usage ;;
+    -ls|-l|--list|list)
+        cmd_list ;;
+    status|-s)
+        cmd_status "${1:-}" ;;
+    -a|--attach|attach)
+        cmd_attach "$@" ;;
+    start)
+        pick "${1:-}"
+        ssh "$VPS" "$SMOLVM machine start --name $MACHINE" ;;
+    stop)
+        pick "${1:-}"
+        ssh "$VPS" "$SMOLVM machine stop --name $MACHINE" ;;
+    restart)
+        pick "${1:-}"
+        ssh "$VPS" "$SMOLVM machine stop --name $MACHINE --force || true; $SMOLVM machine start --name $MACHINE" ;;
+    shell)
+        pick "${1:-}"
+        exec ssh -t "$VPS" "$SMOLVM machine shell --name $MACHINE" ;;
+    stop-tunnel)
+        pick "${1:-}"
+        export VPS MACHINE PORT PASS_FILE
+        exec "$HERE/opencodesmolmachinevps" stop-tunnel ;;
+    info)
+        cmd_info "${1:-}" ;;
+    *)
+        printf 'smolh0: unknown command: %s\n\n' "$cmd" >&2
+        usage >&2
+        exit 2 ;;
+esac

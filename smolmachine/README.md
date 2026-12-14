@@ -50,6 +50,9 @@ it cannot touch other services on the VPS. Use
 BlaBlador plus the listed hosts. The BlaBlador key is never exposed either way:
 the guest holds a placeholder that is only substituted for the BlaBlador host.
 
+To add another machine (same host or a new one) and register it in `smolh0`,
+follow [ADD-MACHINE.md](ADD-MACHINE.md).
+
 Then enter the machine and start working:
 
 ```sh
