@@ -1,0 +1,9 @@
+# mode | source | dest | excludes | tag
+# source: relative to the profile's parent dir, or @agentic/... for this repo
+template | home/.bashrc          | ~/.bashrc          |                                | shell
+template | ssh/config           | ~/.ssh/config      |                                | ssh
+symlink  | @agentic/bin/*       | ~/.local/bin/      |                                |
+template | config/opencode/opencode.json | ~/.config/opencode/opencode.json |           |
+sync     | config/opencode      | ~/.config/opencode | opencode.json,package-lock.json |
+sync     | claude               | ~/.claude          |                                |
+sync     | config/ghostty       | ~/.config/ghostty  |                                | desktop

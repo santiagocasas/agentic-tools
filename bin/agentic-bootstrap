@@ -1,0 +1,629 @@
+#!/usr/bin/env bash
+# agentic-bootstrap - bring OpenCode, your LLM providers, API keys and helper
+# tools up on a new machine (laptop, VPS or HPC cluster login node).
+# Never calls sudo: everything is installed under $HOME.
+#
+# Usage: agentic-bootstrap [options] [STEP...]
+#
+# Steps (default: tools link secrets cliproxy opencode doctor):
+#   tools              install/check OpenCode, Claude Code, Codex, CLIProxyAPI (smolvm optional)
+#   link               apply links.manifest: dotfiles, configs, helper symlinks
+#   secrets            prompt for and test every key listed in secrets.manifest
+#   cliproxy           CLIProxyAPI: config + generated keys, service, Claude/OpenAI logins
+#   opencode           restart the OpenCode service, count models per provider
+#   services           install optional systemd --user units from services.manifest
+#   doctor             pass/fail table of everything above
+#
+# Commands with arguments:
+#   svc cliproxy start|stop|status   run CLIProxyAPI without systemd (clusters)
+#   pack-secrets [OUT]               encrypt ~/.secrets + CLIProxyAPI config into one file
+#   unpack-secrets IN                restore such a file (existing files are backed up)
+#   rotate-bundle OLD [NEW]          re-encrypt a bundle under a NEW passphrase, verify, keep OLD
+#
+# Options:
+#   --profile DIR        your private manifests (default: $AGENTIC_PROFILE, else ~/dotfiles/bootstrap)
+#   -n, --dry-run        show what would change; change nothing
+#   --headless|--desktop override auto-detection (no DISPLAY => headless: no browser, device-code login)
+#   --cluster            shared HPC host: headless, and skip links tagged shell, ssh, desktop
+#   --skip TAGS          skip links.manifest rows carrying these comma-separated tags
+#   --from FILE          with the secrets step: unpack this pack first
+#   --old-pass-file F    rotate-bundle: read the old passphrase from F instead of asking
+#   --new-pass-file F    rotate-bundle: read the new passphrase from F instead of asking
+#   --generate           rotate-bundle: invent a strong new passphrase and print it ONCE
+#   -h, --help           this text
+#
+# Profile directory (see bootstrap/README.md in this repo for the formats):
+#   bootstrap.conf   versions/commands (optional)    links.manifest     mode | source | destination
+#   secrets.manifest VAR | file | test | hint        services.manifest  name | unit | requires | enable
+#
+# Environment: SECRETS_DIR (~/.secrets), CLIPROXY_DIR (~/cliproxyapi), AUTH_DIR (~/.cli-proxy-api)
+set -euo pipefail
+
+SELF=$(readlink -f "${BASH_SOURCE[0]}")
+HERE=${SELF%/*}
+REPO=${HERE%/*}
+
+export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
+
+DRY=0
+HEADLESS=""
+PROFILE="${AGENTIC_PROFILE:-}"
+FROM=""
+OLD_PASS_FILE=""
+NEW_PASS_FILE=""
+GENERATE=0
+SKIP_TAGS=""
+FAILS=0
+POS=()
+
+SECRETS_DIR="${SECRETS_DIR:-$HOME/.secrets}"
+CLIPROXY_DIR="${CLIPROXY_DIR:-$HOME/cliproxyapi}"
+AUTH_DIR="${AUTH_DIR:-$HOME/.cli-proxy-api}"
+
+# Defaults; a profile's bootstrap.conf may override any of them.
+OPENCODE_INSTALL_CMD='curl -fsSL https://opencode.ai/v2/install | bash'
+CLAUDE_INSTALL_CMD='curl -fsSL https://claude.ai/install.sh | bash'
+CODEX_NPM_PKG='@openai/codex'
+NVM_VERSION=v0.40.1
+WANT_SMOLVM=0
+SMOLVM_VERSION=1.40.4
+CLIPROXY_VERSION=8.0.8
+CLIPROXY_VARIANT=''            # '' or _no-plugin (older glibc / musl)
+CLIPROXY_PORT=8317
+CLIPROXY_LOGINS='claude codex'
+TEMPLATE_REPLACE=''            # absolute home paths from the old machine, space separated
+SRC_ROOT=''                    # root of your dotfiles checkout; default = parent of the profile
+
+if [[ -t 1 ]]; then G=$'\e[32m'; R=$'\e[31m'; Y=$'\e[33m'; Z=$'\e[0m'; else G=''; R=''; Y=''; Z=''; fi
+say()  { printf '%s\n' "$*"; }
+ok()   { printf '  %sok%s    %s\n' "$G" "$Z" "$*"; }
+warn() { printf '  %swarn%s  %s\n' "$Y" "$Z" "$*" >&2; }
+bad()  { printf '  %sFAIL%s  %s\n' "$R" "$Z" "$*"; FAILS=$((FAILS + 1)); }
+die()  { printf 'agentic-bootstrap: %s\n' "$*" >&2; exit 1; }
+hdr()  { printf '\n== %s\n' "$*"; }
+have() { command -v "$1" >/dev/null 2>&1; }
+run()  { if ((DRY)); then printf '  [dry] %s\n' "$*"; else "$@"; fi; }
+usage() { awk 'NR==1{next} /^#/{sub(/^# ?/,""); print; next} {exit}' "$SELF"; }
+trim() { local s=$1; s=${s#"${s%%[![:space:]]*}"}; s=${s%"${s##*[![:space:]]}"}; printf '%s' "$s"; }
+xp()   { local p=$1; [[ $p == '~'* ]] && p=$HOME${p:1}; printf '%s' "$p"; }
+interactive() { [[ -t 2 ]] && { : </dev/tty; } 2>/dev/null; }
+rows() { grep -vE '^[[:space:]]*(#|$)' "$1" || true; }
+rand_hex() { if have openssl; then openssl rand -hex "$1"; else head -c "$1" /dev/urandom | od -An -tx1 | tr -d ' \n'; fi; }
+have_systemd_user() { have systemctl && systemctl --user show-environment >/dev/null 2>&1; }
+
+# ---------------------------------------------------------------- options
+while (($#)); do
+  case $1 in
+    -h|--help) usage; exit 0 ;;
+    -n|--dry-run) DRY=1 ;;
+    --profile) PROFILE=${2:?--profile needs a directory}; shift ;;
+    --headless) HEADLESS=1 ;;
+    --desktop) HEADLESS=0 ;;
+    --cluster) HEADLESS=1; SKIP_TAGS="${SKIP_TAGS:+$SKIP_TAGS,}shell,ssh,desktop" ;;
+    --skip) SKIP_TAGS="${SKIP_TAGS:+$SKIP_TAGS,}${2:?--skip needs a tag list}"; shift ;;
+    --from) FROM=${2:?--from needs a file}; shift ;;
+    --old-pass-file) OLD_PASS_FILE=${2:?}; shift ;;
+    --new-pass-file) NEW_PASS_FILE=${2:?}; shift ;;
+    --generate) GENERATE=1 ;;
+    -*) die "unknown option: $1 (try --help)" ;;
+    *) POS+=("$1") ;;
+  esac
+  shift
+done
+
+if [[ -z $PROFILE && -d $HOME/dotfiles/bootstrap ]]; then PROFILE=$HOME/dotfiles/bootstrap; fi
+if [[ -n $PROFILE ]]; then
+  [[ -d $PROFILE ]] || die "profile directory not found: $PROFILE"
+  PROFILE=$(cd "$PROFILE" && pwd)
+  # shellcheck disable=SC1091
+  [[ -f $PROFILE/bootstrap.conf ]] && . "$PROFILE/bootstrap.conf"
+  SRC_ROOT=${SRC_ROOT:-${PROFILE%/*}}
+fi
+if [[ -z $HEADLESS ]]; then
+  if [[ -z ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]]; then HEADLESS=1; else HEADLESS=0; fi
+fi
+
+# ---------------------------------------------------------------- secrets helpers
+secret_get() { # VAR FILE -> value on stdout, rc 1 if absent
+  local f=$SECRETS_DIR/$2 v
+  [[ -f $f ]] || return 1
+  v=$(grep -E "^(export[[:space:]]+)?$1=" "$f" | tail -n 1) || return 1
+  v=${v#*=}; v=${v#\'}; v=${v%\'}; v=${v#\"}; v=${v%\"}
+  [[ -n $v ]] || return 1
+  printf '%s' "$v"
+}
+
+secret_set() { # VAR FILE VALUE
+  local var=$1 file=$SECRETS_DIR/$2 val=$3 line tmp
+  if [[ $val == *"'"* || $val == *$'\n'* ]]; then warn "$var: value contains a quote or newline, not stored"; return 1; fi
+  if [[ $val =~ ^[A-Za-z0-9_@%+=:,./-]*$ ]]; then line="$var=$val"; else line="$var='$val'"; fi
+  if ((DRY)); then say "  [dry] write $var to $file (mode 600)"; return 0; fi
+  (
+    umask 077
+    mkdir -p "$SECRETS_DIR"; chmod 700 "$SECRETS_DIR"
+    tmp=$(mktemp "$SECRETS_DIR/.tmp.XXXXXX")
+    { [[ -f $file ]] && grep -vE "^(export[[:space:]]+)?$var=" "$file" || true; printf '%s\n' "$line"; } >"$tmp"
+    chmod 600 "$tmp"; mv "$tmp" "$file"
+  )
+}
+
+secret_test() { # KIND:URL VALUE -> prints HTTP status; the key never appears in argv
+  local kind=${1%%:*} url=${1#*:} v=$2 code
+  case $kind in
+    bearer)    code=$(curl -sS -o /dev/null -m 12 -w '%{http_code}' -K <(printf 'header = "Authorization: Bearer %s"\n' "$v") "$url" 2>/dev/null) || true ;;
+    anthropic) code=$(curl -sS -o /dev/null -m 12 -w '%{http_code}' -K <(printf 'header = "x-api-key: %s"\nheader = "anthropic-version: 2023-06-01"\n' "$v") "$url" 2>/dev/null) || true ;;
+    *) return 2 ;;
+  esac
+  printf '%s' "${code:-000}"
+}
+
+report_test() { # NAME CODE
+  case $2 in
+    200) ok "$1: key accepted" ;;
+    401|403) bad "$1: key REJECTED (HTTP $2)" ;;
+    000) warn "$1: provider not reachable from here (firewall/proxy?)" ;;
+    *) warn "$1: unexpected HTTP $2" ;;
+  esac
+}
+
+load_env() {
+  # shellcheck disable=SC1091
+  [[ -f $REPO/configs/shell/load-secrets.sh ]] && . "$REPO/configs/shell/load-secrets.sh"
+  if declare -F load_secrets >/dev/null; then load_secrets "$SECRETS_DIR"; fi
+}
+
+# ---------------------------------------------------------------- tools
+ensure_cmd() { # NAME INSTALL-CMD
+  local n=$1 cmd=$2
+  if have "$n"; then ok "$n: $(command -v "$n")"; return; fi
+  if [[ -z $cmd ]]; then warn "$n missing"; return; fi
+  say "  installing $n ..."
+  run bash -c "$cmd" || warn "$n: install command failed"
+}
+
+ensure_node() {
+  if have node && have npm; then ok "node $(node --version)"; return; fi
+  say "  installing nvm $NVM_VERSION + Node LTS (user space)"
+  run bash -c "curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/$NVM_VERSION/install.sh | PROFILE=/dev/null bash"
+  if ! ((DRY)); then
+    export NVM_DIR=$HOME/.nvm
+    # shellcheck disable=SC1091
+    . "$NVM_DIR/nvm.sh" && nvm install --lts || warn "node install failed"
+  fi
+}
+
+cliproxy_bin() { printf '%s/cli-proxy-api' "$CLIPROXY_DIR"; }
+
+cliproxy_fetch() { # NAME BASE-URL TMPDIR
+  local name=$1 base=$2 tmp=$3 want got src
+  curl -fsSL -o "$tmp/$name" "$base/$name" || return 1
+  curl -fsSL -o "$tmp/checksums.txt" "$base/checksums.txt" || return 1
+  want=$(awk -v n="$name" '$2==n || $2=="*" n {print $1}' "$tmp/checksums.txt")
+  got=$(sha256sum "$tmp/$name" | cut -d' ' -f1)
+  [[ -n $want && $want == "$got" ]] || { echo "checksum mismatch for $name" >&2; return 1; }
+  tar -xzf "$tmp/$name" -C "$tmp" || return 1
+  src=$(find "$tmp" -type f -name cli-proxy-api | head -n 1)
+  [[ -n $src ]] || { echo "cli-proxy-api not found in archive" >&2; return 1; }
+  mkdir -p "$CLIPROXY_DIR"
+  install -m 755 "$src" "$CLIPROXY_DIR/cli-proxy-api.new" || return 1
+  mv "$CLIPROXY_DIR/cli-proxy-api.new" "$CLIPROXY_DIR/cli-proxy-api"
+  printf '%s\n' "$CLIPROXY_VERSION" >"$CLIPROXY_DIR/version.txt"
+}
+
+install_cliproxy() {
+  local bin cur='' arch name base tmp
+  bin=$(cliproxy_bin)
+  if [[ -x $bin ]]; then cur=$("$bin" --help 2>&1 | sed -n '1s/.*Version: \([^,]*\),.*/\1/p' || true); fi
+  if [[ $cur == "$CLIPROXY_VERSION" ]]; then ok "CLIProxyAPI $cur"; return; fi
+  [[ $(uname -s) == Linux ]] || { warn "CLIProxyAPI auto-install is Linux only; install it into $CLIPROXY_DIR by hand"; return; }
+  case $(uname -m) in
+    x86_64|amd64) arch=amd64 ;;
+    aarch64|arm64) arch=aarch64 ;;
+    *) warn "unsupported CPU $(uname -m)"; return ;;
+  esac
+  name=CLIProxyAPI_${CLIPROXY_VERSION}_linux_${arch}${CLIPROXY_VARIANT}.tar.gz
+  base=https://github.com/router-for-me/CLIProxyAPI/releases/download/v$CLIPROXY_VERSION
+  if ((DRY)); then say "  [dry] download $base/$name, verify sha256, install to $CLIPROXY_DIR (have: ${cur:-none})"; return; fi
+  tmp=$(mktemp -d)
+  if cliproxy_fetch "$name" "$base" "$tmp"; then ok "CLIProxyAPI $CLIPROXY_VERSION installed in $CLIPROXY_DIR"; else bad "CLIProxyAPI install failed"; fi
+  rm -rf "$tmp"
+}
+
+step_tools() {
+  hdr "tools"
+  local t
+  for t in git curl tar; do have "$t" && ok "$t" || bad "$t missing (needed)"; done
+  for t in gh glab tmux gpg openssl; do
+    have "$t" && ok "$t" || warn "$t not found; no root needed: conda install -c conda-forge $t (or ask the admins)"
+  done
+  ensure_cmd opencode "$OPENCODE_INSTALL_CMD"
+  ensure_cmd claude "$CLAUDE_INSTALL_CMD"
+  ensure_node
+  if have codex; then ok "codex: $(command -v codex)"
+  elif have npm || ((DRY)); then say "  installing codex"; run npm install -g --prefix "$HOME/.local" "$CODEX_NPM_PKG" || warn "codex install failed"
+  else warn "codex needs npm"; fi
+  install_cliproxy
+  if ((WANT_SMOLVM)); then
+    if have smolvm; then ok "smolvm: $(command -v smolvm)"
+    else run bash -c "curl -fsSL https://smolmachines.com/install.sh | bash -s -- --version $SMOLVM_VERSION --no-modify-path" || warn "smolvm install failed"; fi
+    [[ -r /dev/kvm && -w /dev/kvm ]] || warn "/dev/kvm is not read/write for you: smolmachines cannot run on this host"
+  fi
+}
+
+# ---------------------------------------------------------------- link
+backup() { # PATH
+  local d=$1
+  [[ -e $d || -L $d ]] || return 0
+  if ((DRY)); then say "         (would back up $d)"; else mv "$d" "$d.bak-$(date +%Y%m%d-%H%M%S)"; fi
+}
+
+render() { # SRC -> stdout with old home paths rewritten
+  local args=() p
+  for p in $TEMPLATE_REPLACE; do args+=(-e "s|$p|$HOME|g"); done
+  if ((${#args[@]})); then sed "${args[@]}" "$1"; else cat "$1"; fi
+}
+
+link_one() { # MODE SRC DEST [EXCLUDES]
+  local mode=$1 src=$2 dest=$3 excl=${4:-} tmp e name
+  [[ -e $src || -L $src ]] || { warn "missing source: $src"; return; }
+  case $mode in
+    symlink)
+      if [[ -L $dest && $(readlink "$dest") == "$src" ]]; then ok "$dest"; return; fi
+      say "  link    $dest -> $src"
+      backup "$dest"; [[ -d ${dest%/*} ]] || run mkdir -p "${dest%/*}"; run ln -s "$src" "$dest" ;;
+    copy|template)
+      tmp=$(mktemp)
+      if [[ $mode == template ]]; then render "$src" >"$tmp"; else cat "$src" >"$tmp"; fi
+      if [[ -f $dest ]] && cmp -s "$tmp" "$dest"; then ok "$dest"; rm -f "$tmp"; return; fi
+      say "  $mode    $dest"
+      backup "$dest"; [[ -d ${dest%/*} ]] || run mkdir -p "${dest%/*}"
+      if ! ((DRY)); then install -m "$(stat -c %a "$src")" "$tmp" "$dest"; fi
+      rm -f "$tmp" ;;
+    sync)
+      [[ -d $src ]] || { warn "sync needs a directory: $src"; return; }
+      [[ -d $dest ]] || run mkdir -p "$dest"
+      shopt -s nullglob dotglob
+      for e in "$src"/*; do
+        name=${e##*/}
+        if [[ ,$excl, == *",$name,"* ]]; then continue; fi
+        # extra files that exist only in the destination are not a difference
+        if [[ -e $dest/$name ]] && ! diff -rq "$e" "$dest/$name" 2>/dev/null | grep -qv "^Only in $dest/$name"; then continue; fi
+        say "  sync    $dest/$name"
+        run cp -a "$e" "$dest/"
+      done
+      shopt -u nullglob dotglob
+      ok "$dest (synced)" ;;
+    *) warn "unknown link mode '$mode'" ;;
+  esac
+}
+
+step_link() {
+  hdr "link"
+  local f=${PROFILE:+$PROFILE/links.manifest} mode src dest excl tag base s d
+  [[ -n ${f:-} && -f $f ]] || { warn "no links.manifest (use --profile)"; return; }
+  while IFS='|' read -r mode src dest excl tag; do
+    mode=$(trim "$mode"); src=$(trim "$src"); dest=$(xp "$(trim "$dest")"); excl=$(trim "${excl:-}"); tag=$(trim "${tag:-}")
+    if [[ -n $tag && ,$SKIP_TAGS, == *",$tag,"* ]]; then continue; fi
+    if [[ $src == @agentic/* ]]; then base=$REPO; src=${src#@agentic/}; else base=$SRC_ROOT; fi
+    shopt -s nullglob
+    # shellcheck disable=SC2206
+    local matches=($base/$src)
+    shopt -u nullglob
+    if ((${#matches[@]} == 0)); then warn "no match for $src"; continue; fi
+    for s in "${matches[@]}"; do
+      d=$dest; [[ $dest == */ ]] && d=$dest${s##*/}
+      link_one "$mode" "$s" "$d" "$excl"
+    done
+  done < <(rows "$f")
+}
+
+# ---------------------------------------------------------------- secrets
+step_secrets() {
+  hdr "secrets  ($SECRETS_DIR)"
+  local f=${PROFILE:+$PROFILE/secrets.manifest} var file test hint cur code
+  [[ -n ${f:-} && -f $f ]] || { warn "no secrets.manifest (use --profile)"; return; }
+  [[ -n $FROM ]] && unpack_secrets "$FROM"
+  while IFS='|' read -r var file test hint; do
+    var=$(trim "$var"); file=$(trim "$file"); test=$(trim "$test"); hint=$(trim "${hint:-}")
+    cur=$(secret_get "$var" "$file" || true)
+    if [[ -z $cur ]]; then
+      if [[ $test == generated ]]; then say "  $var: created by the cliproxy step"; continue; fi
+      if interactive && ! ((DRY)); then
+        say "  $var  ->  $SECRETS_DIR/$file"
+        [[ -n $hint ]] && say "         $hint"
+        read -rsp "         paste value (Enter to skip): " cur </dev/tty || true; echo >&2
+        if [[ -z $cur ]]; then warn "$var skipped"; continue; fi
+        secret_set "$var" "$file" "$cur" || continue
+      else
+        warn "$var missing  [$file]  $hint"; continue
+      fi
+    fi
+    if [[ $test == none || $test == generated || -z $test ]]; then ok "$var present"
+    elif ((DRY)); then ok "$var present (test skipped in dry-run)"
+    else code=$(secret_test "$test" "$cur"); report_test "$var" "$code"; fi
+  done < <(rows "$f")
+}
+
+# ---------------------------------------------------------------- cliproxy
+cliproxy_running() {
+  local pid
+  if have_systemd_user && systemctl --user is-active --quiet cliproxyapi 2>/dev/null; then return 0; fi
+  [[ -f $CLIPROXY_DIR/cliproxy.pid ]] || return 1
+  pid=$(cat "$CLIPROXY_DIR/cliproxy.pid"); kill -0 "$pid" 2>/dev/null
+}
+
+svc_cliproxy() { # start|stop|status
+  case ${1:-status} in
+    start)
+      if cliproxy_running; then ok "CLIProxyAPI already running"; return; fi
+      [[ -x $(cliproxy_bin) && -f $CLIPROXY_DIR/config.yaml ]] || die "run the tools and cliproxy steps first"
+      run bash -c "cd '$CLIPROXY_DIR' && nohup ./cli-proxy-api -config '$CLIPROXY_DIR/config.yaml' >>cliproxy.log 2>&1 </dev/null & echo \$! >cliproxy.pid"
+      ((DRY)) || { sleep 2; cliproxy_running && ok "started (log: $CLIPROXY_DIR/cliproxy.log)" || bad "did not start, see $CLIPROXY_DIR/cliproxy.log"; } ;;
+    stop)
+      if [[ -f $CLIPROXY_DIR/cliproxy.pid ]] && kill "$(cat "$CLIPROXY_DIR/cliproxy.pid")" 2>/dev/null; then rm -f "$CLIPROXY_DIR/cliproxy.pid"; ok stopped; else warn "not running (pidfile mode)"; fi ;;
+    status) cliproxy_running && ok "CLIProxyAPI running" || warn "CLIProxyAPI not running" ;;
+    *) die "svc cliproxy start|stop|status" ;;
+  esac
+}
+
+cliproxy_service() {
+  if have_systemd_user; then
+    local unit=$HOME/.config/systemd/user/cliproxyapi.service
+    say "  systemd --user available: installing unit"
+    run mkdir -p "${unit%/*}"
+    if ! ((DRY)); then sed "s|%h/cliproxyapi|$CLIPROXY_DIR|g" "$REPO/configs/systemd/cliproxyapi.service" >"$unit"; fi
+    run systemctl --user daemon-reload
+    run systemctl --user enable --now cliproxyapi
+  else
+    say "  no systemd --user (cluster?): using a pidfile process. It stops when you log out of"
+    say "  the node; start it again with: agentic-bootstrap svc cliproxy start (ideally inside tmux/screen)"
+    svc_cliproxy start
+  fi
+}
+
+cliproxy_login() { # provider
+  local prov=$1 flag extra=()
+  compgen -G "$AUTH_DIR/$prov-*.json" >/dev/null && { ok "$prov login present"; return; }
+  case $prov in
+    claude) flag=-claude-login ;;
+    codex) if ((HEADLESS)); then flag=-codex-device-login; else flag=-codex-login; fi ;;
+    antigravity) flag=-antigravity-login ;;
+    *) warn "unknown login provider '$prov'"; return ;;
+  esac
+  ((HEADLESS)) && extra+=(-no-browser)
+  say "  $prov login: follow the instructions printed below"
+  if ((HEADLESS)) && [[ $prov != codex ]]; then
+    say "    headless: open the printed URL on your laptop. If the page after sign-in cannot load"
+    say "    http://localhost:PORT/..., leave this running, open a second terminal on your laptop and run"
+    say "    ssh -L PORT:localhost:PORT <this-host>   (PORT = number in that URL), then reload the page."
+  fi
+  if ((DRY)); then say "  [dry] $(cliproxy_bin) -config $CLIPROXY_DIR/config.yaml $flag ${extra[*]:-}"; return; fi
+  "$(cliproxy_bin)" -config "$CLIPROXY_DIR/config.yaml" "$flag" "${extra[@]}" || warn "$prov login did not finish; rerun this step"
+}
+
+step_cliproxy() {
+  hdr "cliproxy  ($CLIPROXY_DIR)"
+  local cfg=$CLIPROXY_DIR/config.yaml api mgmt p
+  install_cliproxy
+  if [[ ! -f $cfg ]]; then
+    api=$(rand_hex 25); mgmt=$(rand_hex 30)
+    say "  creating config.yaml from the public template with fresh random keys"
+    if ! ((DRY)); then
+      mkdir -p "$CLIPROXY_DIR"
+      ( umask 077
+        sed -e "s|<CHANGE_ME-60-hex-chars>|$mgmt|" -e "s|<CHANGE_ME-client-key>|$api|" \
+            -e "s|^\([[:space:]]*port:\) 8317|\1 $CLIPROXY_PORT|" \
+            "$REPO/configs/cliproxyapi/config.example.yaml" >"$cfg" )
+      chmod 600 "$cfg"
+    fi
+    secret_set CLIPROXY_API_KEY cliproxy "$api" || true
+    secret_set CLIPROXY_MANAGEMENT_KEY cliproxy-management "$mgmt" || true
+  else
+    ok "config.yaml exists"
+    if ! secret_get CLIPROXY_API_KEY cliproxy >/dev/null; then
+      api=$(awk '/api-keys:/{f=1;next} f&&/^[[:space:]]*-/{gsub(/^[[:space:]]*-[[:space:]]*"?|"?[[:space:]]*$/,""); print; exit}' "$cfg")
+      [[ -n $api ]] && secret_set CLIPROXY_API_KEY cliproxy "$api" && say "  CLIPROXY_API_KEY taken from config.yaml"
+    fi
+  fi
+  cliproxy_service
+  for p in $CLIPROXY_LOGINS; do cliproxy_login "$p"; done
+}
+
+# ---------------------------------------------------------------- opencode / services / doctor
+placeholders_report() {
+  local cfg=$HOME/.config/opencode/opencode.json v
+  [[ -f $cfg ]] || { warn "$cfg not found (run the link step)"; return; }
+  for v in $(grep -o '{env:[A-Za-z_0-9]*}' "$cfg" | sort -u | sed 's/{env:\(.*\)}/\1/'); do
+    if [[ -n ${!v:-} ]]; then ok "$v is set"; else warn "$v is NOT set (provider stays silent until it is)"; fi
+  done
+}
+
+step_opencode() {
+  hdr "opencode"
+  have opencode || { bad "opencode not installed (run the tools step)"; return; }
+  load_env
+  placeholders_report
+  if ((DRY)); then say "  [dry] opencode service restart; opencode models"; return; fi
+  opencode service restart >/dev/null 2>&1 && ok "service restarted" || warn "could not restart the service (not running yet is fine)"
+  (cd /tmp && timeout 90 opencode models 2>/dev/null | cut -d/ -f1 | sort | uniq -c | sed 's/^/    /') || warn "opencode models failed"
+}
+
+step_services() {
+  hdr "services"
+  local f=${PROFILE:+$PROFILE/services.manifest} name unit req en dest
+  [[ -n ${f:-} && -f $f ]] || { say "  no services.manifest, nothing to do"; return; }
+  have_systemd_user || { warn "no systemd --user on this host: skipping all units"; return; }
+  while IFS='|' read -r name unit req en; do
+    name=$(trim "$name"); unit=$(trim "$unit"); req=$(xp "$(trim "$req")"); en=$(trim "${en:-no}")
+    dest=$HOME/.config/systemd/user/$name.service
+    [[ -f $SRC_ROOT/$unit ]] || { warn "$name: unit file $unit not found"; continue; }
+    link_one template "$SRC_ROOT/$unit" "$dest"
+    if [[ -n $req && ! -e $req ]] && ! have "$req"; then warn "$name: waiting for $req, installed but not started"; continue; fi
+    run systemctl --user daemon-reload
+    [[ $en == yes ]] && run systemctl --user enable --now "$name"
+  done < <(rows "$f")
+}
+
+step_doctor() {
+  hdr "doctor"
+  local t v f var file test code n key
+  load_env
+  say " tools"
+  for t in opencode claude codex gh glab tmux gpg; do have "$t" && ok "$t" || warn "$t not found"; done
+  [[ -x $(cliproxy_bin) ]] && ok "CLIProxyAPI binary" || warn "CLIProxyAPI binary missing"
+  say " keys"
+  f=${PROFILE:+$PROFILE/secrets.manifest}
+  if [[ -n ${f:-} && -f $f ]]; then
+    while IFS='|' read -r var file test _; do
+      var=$(trim "$var"); file=$(trim "$file"); test=$(trim "$test")
+      v=$(secret_get "$var" "$file" || true)
+      if [[ -z $v ]]; then warn "$var missing"; continue; fi
+      if [[ $test == none || $test == generated || -z $test ]]; then ok "$var present"; else code=$(secret_test "$test" "$v"); report_test "$var" "$code"; fi
+    done < <(rows "$f")
+  else warn "no secrets.manifest"; fi
+  say " cliproxy"
+  if cliproxy_running; then
+    ok "running"
+    key=$(secret_get CLIPROXY_API_KEY cliproxy || true)
+    if [[ -n $key ]]; then
+      code=$(secret_test "bearer:http://127.0.0.1:$CLIPROXY_PORT/v1/models" "$key"); report_test "localhost:$CLIPROXY_PORT" "$code"
+    fi
+  else warn "not running"; fi
+  for t in $CLIPROXY_LOGINS; do compgen -G "$AUTH_DIR/$t-*.json" >/dev/null && ok "$t login" || warn "$t login missing"; done
+  say " opencode"
+  placeholders_report
+  if have opencode; then
+    n=$(cd /tmp && timeout 90 opencode models 2>/dev/null | wc -l || true)
+    ((n > 0)) && ok "$n models listed" || warn "no models listed"
+  fi
+  say " links"
+  f=${PROFILE:+$PROFILE/links.manifest}
+  if [[ -n ${f:-} && -f $f ]]; then DRY=1 step_link | grep -vE '^\s+(ok|\[dry\]|\(would)' | grep -v '^$' | grep -v '^==' || ok "all links in place"; fi
+  say ""
+  if ((FAILS)); then say "$FAILS check(s) failed."; return 1; fi
+  say "no failures."
+}
+
+# ---------------------------------------------------------------- pack / unpack / rotate
+CRYPT=''
+pick_crypt() { if have gpg; then CRYPT=gpg; elif have openssl; then CRYPT=openssl; else die "need gpg or openssl"; fi; }
+kind_of() { case $1 in *.gpg) echo gpg ;; *.enc) echo openssl ;; *) die "unknown bundle type (expected .gpg or .enc): $1" ;; esac; }
+
+read_pass() { # PROMPT [confirm] -> PASS
+  local a b
+  interactive || die "need a terminal to ask for the passphrase (or use --old-pass-file/--new-pass-file)"
+  read -rsp "$1: " a </dev/tty; echo >&2
+  if [[ ${2:-} == confirm ]]; then read -rsp "repeat: " b </dev/tty; echo >&2; [[ $a == "$b" ]] || die "passphrases differ"; fi
+  [[ -n $a ]] || die "empty passphrase"
+  PASS=$a
+}
+
+pass_from_file() { local p; p=$(head -n 1 "$1"); [[ -n $p ]] || die "empty passphrase file: $1"; PASS=$p; }
+
+enc() { # PASS KIND  (stdin -> stdout)
+  case $2 in
+    gpg) gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 -o - 3< <(printf %s "$1") ;;
+    openssl) openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass fd:3 3< <(printf %s "$1") ;;
+  esac
+}
+dec() { # PASS KIND  (stdin -> stdout)
+  case $2 in
+    gpg) gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 3 --decrypt 3< <(printf %s "$1") ;;
+    openssl) openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass fd:3 3< <(printf %s "$1") ;;
+  esac
+}
+
+pack_secrets() { # [OUT]
+  local out=${1:-} ext=.tar.gpg files=(.secrets) tmp
+  pick_crypt; [[ $CRYPT == openssl ]] && ext=.tar.enc
+  out=${out:-$PWD/agentic-secrets-$(date +%F)$ext}
+  [[ -d $SECRETS_DIR ]] || die "$SECRETS_DIR not found"
+  if [[ -f $CLIPROXY_DIR/config.yaml && $CLIPROXY_DIR == "$HOME"/* ]]; then files+=("${CLIPROXY_DIR#"$HOME"/}/config.yaml"); fi
+  say "pack contents: ${files[*]} (files named *passphrase* are skipped; OAuth login tokens are NOT included)"
+  ((DRY)) && { say "[dry] would write $out"; return; }
+  read_pass "Passphrase for the pack" confirm
+  tmp=$out.tmp
+  ( umask 077; tar -C "$HOME" --exclude='*passphrase*' --exclude='.secrets/.tmp.*' -cf - "${files[@]}" | enc "$PASS" "$CRYPT" >"$tmp" )
+  dec "$PASS" "$CRYPT" <"$tmp" | tar -tf - >/dev/null || { rm -f "$tmp"; die "verification failed, nothing written"; }
+  mv "$tmp" "$out"; chmod 600 "$out"
+  ok "wrote $out ($(wc -c <"$out") bytes). Keep the passphrase somewhere else (password manager)."
+}
+
+unpack_secrets() { # IN
+  local in=$1 kind stage
+  [[ -f $in ]] || die "not a file: $in"
+  kind=$(kind_of "$in"); have "$([[ $kind == gpg ]] && echo gpg || echo openssl)" || die "$kind not installed"
+  read_pass "Passphrase for $in"
+  stage=$(mktemp -d); chmod 700 "$stage"
+  if ! dec "$PASS" "$kind" <"$in" | tar -xf - -C "$stage"; then rm -rf "$stage"; die "could not decrypt (wrong passphrase?)"; fi
+  say "  bundle holds:"; (cd "$stage" && find . -type f | sed 's/^\.\//    /')
+  if ((DRY)); then say "  [dry] would copy into $HOME (existing files backed up)"; rm -rf "$stage"; return; fi
+  cp -a --backup=numbered "$stage"/. "$HOME"/
+  chmod 700 "$HOME/.secrets" 2>/dev/null || true
+  rm -rf "$stage"
+  ok "restored into $HOME; log in to Claude/OpenAI again with the cliproxy step"
+}
+
+rotate_bundle() { # OLD [NEW]
+  local old=${1:?rotate-bundle OLD [NEW]} new=${2:-} kind opass npass tmp h1 h2 base
+  [[ -f $old ]] || die "not a file: $old"
+  kind=$(kind_of "$old"); have "$([[ $kind == gpg ]] && echo gpg || echo openssl)" || die "$kind not installed"
+  base=${old%.tar.*}; new=${new:-$base-rotated-$(date +%F).${old##*.}}
+  [[ $new != "$old" ]] || die "NEW must differ from OLD (OLD is never overwritten)"
+  [[ ! -e $new ]] || die "$new already exists"
+  if [[ -n $OLD_PASS_FILE ]]; then pass_from_file "$OLD_PASS_FILE"; else read_pass "OLD passphrase"; fi
+  opass=$PASS
+  if ((GENERATE)); then
+    npass=$(rand_hex 24)
+  elif [[ -n $NEW_PASS_FILE ]]; then pass_from_file "$NEW_PASS_FILE"; npass=$PASS
+  else read_pass "NEW passphrase" confirm; npass=$PASS; fi
+  [[ $npass != "$opass" ]] || die "new passphrase equals the old one"
+  ((DRY)) && { say "[dry] would re-encrypt $old -> $new"; return; }
+  tmp=$new.tmp; h1=$(mktemp)
+  ( umask 077; dec "$opass" "$kind" <"$old" | tee >(sha256sum | cut -d' ' -f1 >"$h1") | enc "$npass" "$kind" >"$tmp" ) \
+    || { rm -f "$tmp" "$h1"; die "re-encryption failed (wrong old passphrase?)"; }
+  sleep 1
+  h2=$(dec "$npass" "$kind" <"$tmp" | sha256sum | cut -d' ' -f1)
+  if [[ -s $h1 && $(cat "$h1") == "$h2" ]] && dec "$npass" "$kind" <"$tmp" | tar -tf - >/dev/null; then
+    mv "$tmp" "$new"; chmod 600 "$new"; rm -f "$h1"
+    ok "wrote $new; decrypts to identical content under the new passphrase"
+    if ((GENERATE)); then
+      printf '\n  NEW PASSPHRASE (shown once, store it in a password manager):\n    %s\n\n' "$npass" >&2
+    fi
+    say "  $old was NOT touched. After you have confirmed $new opens elsewhere:"
+    say "    - delete $old everywhere (cloud sync keeps old versions: purge those too)"
+    say "    - delete the old passphrase file; never keep it next to the bundle"
+    say "  Note: rotation does not help against copies of the OLD bundle that someone already has;"
+    say "  if the old passphrase was exposed, also regenerate the API keys stored inside it."
+  else
+    rm -f "$tmp" "$h1"; die "verification failed; nothing written"
+  fi
+}
+
+# ---------------------------------------------------------------- dispatch
+cmd=${POS[0]:-}
+case $cmd in
+  svc)
+    [[ ${POS[1]:-} == cliproxy ]] || die "usage: svc cliproxy start|stop|status"
+    svc_cliproxy "${POS[2]:-status}"; exit ;;
+  pack-secrets) pack_secrets "${POS[1]:-}"; exit ;;
+  unpack-secrets) unpack_secrets "${POS[1]:?unpack-secrets FILE}"; exit ;;
+  rotate-bundle) rotate_bundle "${POS[1]:-}" "${POS[2]:-}"; exit ;;
+esac
+
+if ((${#POS[@]} == 0)); then POS=(tools link secrets cliproxy opencode doctor); fi
+((DRY)) && say "(dry run: nothing will be changed)"
+for s in "${POS[@]}"; do
+  case $s in
+    tools) step_tools ;;
+    link) step_link ;;
+    secrets) step_secrets ;;
+    cliproxy) step_cliproxy ;;
+    opencode) step_opencode ;;
+    services) step_services ;;
+    doctor) step_doctor || true ;;
+    *) die "unknown step '$s' (try --help)" ;;
+  esac
+done
+((FAILS)) && exit 1
+exit 0

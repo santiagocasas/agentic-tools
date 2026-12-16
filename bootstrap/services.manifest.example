@@ -1,0 +1,3 @@
+# name | unit file | required path | enable
+# Unit files are templated into ~/.config/systemd/user/; enabled only if the required path exists.
+my-bot | config/systemd/user/my-bot.service | ~/bots/my-bot/run.py | yes

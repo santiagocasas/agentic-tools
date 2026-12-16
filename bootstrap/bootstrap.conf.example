@@ -1,0 +1,6 @@
+# Copy the four *.example files to a PRIVATE profile directory and drop ".example".
+CLIPROXY_VERSION=8.0.8
+CLIPROXY_LOGINS='claude codex'
+# CLIPROXY_PORT=8317
+TEMPLATE_REPLACE='/home/olduser'
+WANT_SMOLVM=0

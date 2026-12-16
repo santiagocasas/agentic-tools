@@ -16,6 +16,7 @@
 - `smolmachine/` is the Docker build context. The `config/opencode/smolmachine` path in its README/OVERVIEW is stale; build from the repo root with `docker build -t local/opencode-blablador:2.4.5 smolmachine`.
 - `bin/` has `opencode-ssh` (shared SSH control master at `~/.ssh/cm-<host>`) and the two tunnel/attach helpers.
 - `bin/smolh0` is the multi-machine front end (status/list/attach/start/stop/restart/shell). It reads one `machines/NAME.env` per machine from `~/.config/opencode-smolmachine/` (personal, never in this repo; backed up in the maintainer's private dotfiles repo under `config/opencode-smolmachine/`) and delegates attach to `opencodesmolmachinevps`. `smolh0 --help` prints the header comment, so keep that comment current.
+- `bin/agentic-bootstrap` is the no-sudo installer for a new machine/cluster. It is generic: personal manifests (`links`, `secrets`, `services`, `bootstrap.conf`) live in a private profile dir, never here; `bootstrap/*.example` and `bootstrap/README.md` document the formats. `agentic-bootstrap --help` prints the header comment, so keep it current. Never run it without `--dry-run` unless asked, and never run `rotate-bundle`/`pack-secrets` on real bundles without asking.
 
 ## Safety / publishing
 
